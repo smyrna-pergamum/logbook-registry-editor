@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Default application capability set",
+  "description": "Main window: core IPC only. No shell, fs, dialog or opener plugins are exposed to the web layer; all registry access goes through the validated Rust commands.",
   "windows": ["main"],
   "permissions": ["core:default"]
 }

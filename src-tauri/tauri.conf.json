@@ -6,7 +6,7 @@
   "identifier": "io.github.smyrna-pergamum.logbook-registry-editor",
   "build": {
     "beforeDevCommand": "npm run dev",
-    "devUrl": "http://localhost:5173",
+    "devUrl": "http://127.0.0.1:5173",
     "beforeBuildCommand": "npm run build",
     "frontendDist": "../dist"
   },
@@ -22,16 +22,16 @@
       "resizable": true
     }],
     "security": {
-      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'; form-action 'none'"
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi", "deb", "rpm", "app", "dmg"],
+    "targets": ["nsis", "msi", "deb", "rpm", "appimage", "app", "dmg"],
     "publisher": "smyrna-pergamum",
     "category": "Utility",
     "shortDescription": "Registry editor with automatic backups",
-    "longDescription": "Logbook edits Windows registry values with automatic .reg backups, audit trail and restore, GNOME dconf/GSettings and macOS defaults.",
+    "longDescription": "Logbook edits Windows Registry values with an automatic .reg backup before every change, an audit trail and one-click restore. On Linux and macOS it opens .reg files read-only (the registry itself is Windows-only).",
     "copyright": "© 2026 smyrna-pergamum",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico", "icons/icon.icns"],
     "macOS": { "minimumSystemVersion": "11.0" },

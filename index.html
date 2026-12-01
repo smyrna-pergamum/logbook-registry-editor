@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
   <title>Logbook Registry Editor</title>
-  <link rel="icon" type="image/png" href="/src/assets/favicon.png" />
+  <link rel="icon" type="image/png" href="/src-tauri/icons/32x32.png" />
   <link rel="stylesheet" href="/src/styles.css" />
 </head>
 <body>
@@ -56,7 +56,7 @@
   <div class="app" id="app">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <img id="brandLogo" class="brand-logo" src="/src/assets/logo.svg" alt="" width="36" height="36" />
+        <img id="brandLogo" class="brand-logo" src="/src-tauri/icons/128x128.png" alt="" width="36" height="36" />
         <div class="brand-text"><b>Logbook <span>Registry Editor</span></b><small>Configuration store</small></div>
         <button class="icon-btn sm collapse" id="collapse" title="Collapse sidebar"><svg class="ico"><use href="#i-menu"/></svg></button>
       </div>
@@ -73,11 +73,10 @@
     <main class="main">
       <header class="topbar">
         <div class="crumbs-top"><span id="crumbGroup">Workspace</span><i>/</i><b id="crumb">Registry</b></div>
-        <button class="cmd" id="cmdOpen"><svg class="ico"><use href="#i-search"/></svg><span>Search modules, actions and classic consoles…</span><kbd>Ctrl K</kbd></button>
+        <button class="cmd" id="cmdOpen"><svg class="ico"><use href="#i-search"/></svg><span>Search pages, hives and actions…</span><kbd>Ctrl K</kbd></button>
         <div class="top-right">
-          <span class="demo-badge" id="demoBadge" hidden>DEMO DATA — browser preview</span>
-          <span class="live-pill" id="livePill"><i></i><span>CPU <b id="tCpu">–</b></span><span>RAM <b id="tMem">–</b></span><span>NET <b id="tNet">–</b></span></span>
-          <button class="icon-btn" id="themeBtn" title="Toggle theme (Ctrl+Shift+L)"><svg class="ico"><use href="#i-moon"/></svg></button>
+          <span class="demo-badge" id="demoBadge" hidden>SIMULATED DATA — browser preview, nothing is read or written</span>
+                    <button class="icon-btn" id="themeBtn" title="Toggle theme (Ctrl+Shift+L)"><svg class="ico"><use href="#i-moon"/></svg></button>
         </div>
       </header>
 
@@ -94,7 +93,7 @@
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer" aria-live="polite"></aside>
   <div class="modal" id="modal"></div>
-  <div class="palette" id="palette"><div class="pal-card"><label><svg class="ico"><use href="#i-search"/></svg><input id="palInput" placeholder="Type a module, tool or action…" autocomplete="off" /></label><div class="pal-list" id="palList"></div><footer><span><kbd>Ctrl</kbd><kbd>Alt</kbd> navigate</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></footer></div></div>
+  <div class="palette" id="palette"><div class="pal-card"><label><svg class="ico"><use href="#i-search"/></svg><input id="palInput" placeholder="Type a page, hive or action…" autocomplete="off" /></label><div class="pal-list" id="palList"></div><footer><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></footer></div></div>
   <div class="toast" id="toast"></div>
   <script type="module" src="/src/main.js"></script>
 </body>
