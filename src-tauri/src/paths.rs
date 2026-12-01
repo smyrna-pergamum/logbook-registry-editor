@@ -59,8 +59,29 @@ pub fn leaf(canon: &str) -> &str {
 
 /// Is this path inside SAM, SECURITY or BCD?
 pub fn is_blocked(canon: &str) -> bool {
+    BLOCKED.iter().any(|b| under(canon, b))
+}
+
+/// Areas where a wrong value can stop Windows from booting, signing in or
+/// enforcing security policy. Writes here need an explicit extra confirmation.
+pub const CRITICAL: [&str; 6] = [
+    "HKEY_LOCAL_MACHINE\\SYSTEM",
+    "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+    "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options",
+    "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies",
+    "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies",
+    "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender",
+];
+
+fn under(canon: &str, base: &str) -> bool {
     let up = canon.to_ascii_uppercase();
-    BLOCKED.iter().any(|b| up == *b || up.starts_with(&format!("{b}\\")))
+    let b = base.to_ascii_uppercase();
+    up == b || up.starts_with(&format!("{b}\\"))
+}
+
+/// Is this path inside a system-critical area (see [`CRITICAL`])?
+pub fn is_critical(canon: &str) -> bool {
+    CRITICAL.iter().any(|b| under(canon, b))
 }
 
 /// Writes outside HKEY_CURRENT_USER need an elevated process.
@@ -100,6 +121,15 @@ mod tests {
         }
         assert!(!is_blocked("HKEY_LOCAL_MACHINE\\SAMPLE"));
         assert!(!is_blocked("HKEY_LOCAL_MACHINE\\SOFTWARE"));
+    }
+
+    #[test]
+    fn critical_areas() {
+        assert!(is_critical("HKEY_LOCAL_MACHINE\\SYSTEM"));
+        assert!(is_critical("HKEY_LOCAL_MACHINE\\system\\CurrentControlSet\\Services"));
+        assert!(is_critical("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft"));
+        assert!(!is_critical("HKEY_LOCAL_MACHINE\\SYSTEMX"));
+        assert!(!is_critical("HKEY_CURRENT_USER\\Software\\Policies"));
     }
 
     #[test]
