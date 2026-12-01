@@ -9,6 +9,48 @@
 
 **İlke:** Logbook işletim sisteminin vermediği hiçbir veriyi uydurmaz. Windows Registry yalnızca Windows'ta vardır; Linux ve macOS'ta registry **N/A** olarak gösterilir ve uygulama yalnızca çevrimdışı `.reg` görüntüleyici olarak çalışır. Tarayıcı önizleme modunda (`npm run dev`) tüm veriler simülasyondur ve bu, ekranın üst kısmında sürekli bir bantla belirtilir.
 
+![CI](https://img.shields.io/github/actions/workflow/status/smyrna-pergamum/logbook-registry-editor/build.yml?label=CI)
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Release](https://img.shields.io/github/v/release/smyrna-pergamum/logbook-registry-editor?label=release)
+![Tauri](https://img.shields.io/badge/built%20with-Tauri-24C8DF.svg?logo=tauri)
+
+---
+
+## İçerik / Contents
+
+- [Hızlı Başlangıç](#hızlı-başlangıç)
+- [Ekran görüntüleri](#ekran-görüntüleri)
+- [Özellikler](#özellikler)
+- [Platform desteği](#platform-desteği)
+- [Kurulum](#kurulum)
+- [Derleme](#derleme)
+- [Güvenlik modeli](#güvenlik-modeli)
+- [Proje yapısı](#proje-yapısı)
+- [Bilinen sınırlamalar](#bilinen-sınırlamalar)
+- [Yol haritası](#yol-haritası)
+- [Katkı](#katkı)
+- [Değişiklik günlüğü](#değişiklik-günlüğü)
+- [Lisans](#lisans)
+
+---
+
+## Hızlı Başlangıç
+
+Uygulamayı en son [sürümden](https://github.com/smyrna-pergamum/logbook-registry-editor/releases) yükleyin, sonra:
+
+1. **Logbook Registry Editor'ı** açın.
+2. Adres çubuğuna `HKCU\Software` gibi bir hive yolu yazın ve Enter'a basın.
+3. Bir değer seçin, düzenleyin ve kaydedin — değişiklikten önce otomatik olarak bir `.reg` yedeği oluşturulur.
+
+Veya kaynaktan çalıştırın:
+
+```bash
+npm install
+npm run tauri dev
+```
+
+Arayüz `http://127.0.0.1:5173` adresinde tarayıcı önizleme modunda çalışır (simülasyon verisi).
+
 ---
 
 ## Ekran görüntüleri
@@ -62,6 +104,18 @@ Desteklenen değer tipleri:
 Linux/macOS'ta registry komutları `UNSUPPORTED:` hatası döndürür; arayüz bunu "Windows Registry: N/A" olarak gösterir. Sahte anahtar veya değer üretilmez.
 
 `src-tauri/src/gvariant.rs` GNOME dconf/GSettings metin biçimleri için test edilmiş yardımcı fonksiyonlar içerir; **henüz arayüze bağlı değildir** (dconf düzenleme bu sürümde yok).
+
+---
+
+## Kurulum
+
+Önceden derlenmiş kurulum dosyaları [Releases](https://github.com/smyrna-pergamum/logbook-registry-editor/releases) sayfasında yayınlanmaktadır:
+
+- **Windows:** NSIS `.exe` kurulum dosyası + `.msi`
+- **Linux:** `.deb`, `.rpm`, `.AppImage`
+- **macOS:** `.app` + `.dmg`
+
+Platformunuza uygun dosyayı indirin, kurun ve Logbook Registry Editor'ı başlatın. Her platform GitHub Actions üzerinden kendi üzerinde derlenir; `v*` etiketi atıldığında bir taslak yayın oluşturulur ve tüm platform paketleri yüklendikten sonra yayınlanır.
 
 ---
 

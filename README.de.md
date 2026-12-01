@@ -9,6 +9,48 @@
 
 **Grundsatz:** Logbook erfindet keine Daten, die das Betriebssystem nicht liefert. Die Windows-Registry gibt es nur unter Windows. Unter Linux und macOS wird die Registry als **N/A** angezeigt, und die Anwendung arbeitet nur als Offline-Betrachter für `.reg`-Dateien. Im Browser-Vorschaumodus (`npm run dev`) sind alle Daten simuliert; ein dauerhaftes Banner oben im Fenster weist darauf hin.
 
+![CI](https://img.shields.io/github/actions/workflow/status/smyrna-pergamum/logbook-registry-editor/build.yml?label=CI)
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Release](https://img.shields.io/github/v/release/smyrna-pergamum/logbook-registry-editor?label=release)
+![Tauri](https://img.shields.io/badge/built%20with-Tauri-24C8DF.svg?logo=tauri)
+
+---
+
+## Inhalt
+
+- [Schnellstart](#schnellstart)
+- [Screenshots](#screenshots)
+- [Funktionen](#funktionen)
+- [Plattformunterstützung](#plattformunterstützung)
+- [Installation](#installation)
+- [Build](#build)
+- [Sicherheitsmodell](#sicherheitsmodell)
+- [Projektstruktur](#projektstruktur)
+- [Bekannte Einschränkungen](#bekannte-einschränkungen)
+- [Roadmap](#roadmap)
+- [Mitwirken](#mitwirken)
+- [Änderungsprotokoll](#änderungsprotokoll)
+- [Lizenz](#lizenz)
+
+---
+
+## Schnellstart
+
+Installieren Sie die App aus dem neuesten [Release](https://github.com/smyrna-pergamum/logbook-registry-editor/releases), dann:
+
+1. Öffnen Sie den **Logbook Registry Editor**.
+2. Geben Sie in der Adressleiste einen Hive-Pfad wie `HKCU\Software` ein und drücken Sie Enter.
+3. Wählen Sie einen Wert, bearbeiten Sie ihn und speichern Sie — ein `.reg`-Backup wird automatisch vor der Änderung erstellt.
+
+Oder aus dem Quellcode ausführen:
+
+```bash
+npm install
+npm run tauri dev
+```
+
+Die Benutzeroberfläche läuft im Browser-Vorschaumodus unter `http://127.0.0.1:5173` (simulierte Daten).
+
 ---
 
 ## Screenshots
@@ -62,6 +104,18 @@ Unterstützte Werttypen:
 Unter Linux/macOS geben die Registry-Befehle den Fehler `UNSUPPORTED:` zurück; die Oberfläche zeigt „Windows Registry: N/A“. Es werden keine falschen Schlüssel oder Werte erzeugt.
 
 `src-tauri/src/gvariant.rs` enthält getestete Hilfsfunktionen für die Textformate von GNOME dconf/GSettings. Sie sind **noch nicht an die Oberfläche angebunden** (dconf-Bearbeitung gibt es in dieser Version nicht).
+
+---
+
+## Installation
+
+Vorgefertigte Installationsdateien werden auf der [Releases](https://github.com/smyrna-pergamum/logbook-registry-editor/releases)-Seite veröffentlicht:
+
+- **Windows:** NSIS-`.exe`-Installer + `.msi`
+- **Linux:** `.deb`, `.rpm`, `.AppImage`
+- **macOS:** `.app` + `.dmg`
+
+Laden Sie die Datei für Ihre Plattform herunter, installieren Sie sie und starten Sie den Logbook Registry Editor. Jede Plattform wird über GitHub Actions auf sich selbst gebaut; ein `v*`-Tag erstellt einen Release-Entwurf, der veröffentlicht wird, sobald alle Plattformpakete hochgeladen sind.
 
 ---
 

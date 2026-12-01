@@ -9,6 +9,48 @@
 
 **Principle:** Logbook never makes up data the operating system does not provide. The Windows Registry only exists on Windows. On Linux and macOS the registry is shown as **N/A**, and the app works only as an offline `.reg` file viewer. In browser preview mode (`npm run dev`) all data is simulated, and a permanent banner at the top of the window says so.
 
+![CI](https://img.shields.io/github/actions/workflow/status/smyrna-pergamum/logbook-registry-editor/build.yml?label=CI)
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Release](https://img.shields.io/github/v/release/smyrna-pergamum/logbook-registry-editor?label=release)
+![Tauri](https://img.shields.io/badge/built%20with-Tauri-24C8DF.svg?logo=tauri)
+
+---
+
+## Contents
+
+- [Quick Start](#quick-start)
+- [Screenshots](#screenshots)
+- [Features](#features)
+- [Platform support](#platform-support)
+- [Installation](#installation)
+- [Build](#build)
+- [Security model](#security-model)
+- [Project structure](#project-structure)
+- [Known limitations](#known-limitations)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [Changelog](#changelog)
+- [License](#license)
+
+---
+
+## Quick Start
+
+Install the app from the latest [release](https://github.com/smyrna-pergamum/logbook-registry-editor/releases), then:
+
+1. Open **Logbook Registry Editor**.
+2. In the address bar, type a hive path such as `HKCU\Software` and press Enter.
+3. Select a value, edit it, and save — a `.reg` backup is created automatically before the change.
+
+Or run from source:
+
+```bash
+npm install
+npm run tauri dev
+```
+
+The UI runs at `http://127.0.0.1:5173` in browser preview mode (simulated data).
+
 ---
 
 ## Screenshots
@@ -62,6 +104,18 @@ Supported value types:
 On Linux/macOS the registry commands return an `UNSUPPORTED:` error, which the UI shows as "Windows Registry: N/A". No fake keys or values are generated.
 
 `src-tauri/src/gvariant.rs` contains tested helper functions for GNOME dconf/GSettings text formats. They are **not wired to the UI yet** (there is no dconf editing in this version).
+
+---
+
+## Installation
+
+Pre-built installers are published on the [Releases](https://github.com/smyrna-pergamum/logbook-registry-editor/releases) page:
+
+- **Windows:** NSIS `.exe` installer + `.msi`
+- **Linux:** `.deb`, `.rpm`, `.AppImage`
+- **macOS:** `.app` + `.dmg`
+
+Download the file for your platform, install it, and launch Logbook Registry Editor. Each platform is built on itself via GitHub Actions; pushing a `v*` tag creates a draft release that is published once every platform package has uploaded.
 
 ---
 
