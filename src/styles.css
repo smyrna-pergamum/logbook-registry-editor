@@ -88,7 +88,7 @@ kbd { font: 11px var(--mono); padding: 1px 6px; border: 1px solid var(--line-2);
 .content { flex: 1; overflow: auto; padding: 20px 24px 40px; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
 .eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--faint); display: flex; gap: 10px; align-items: center; }
-.live-tag { display: inline-flex; gap: 6px; align-items: center; color: var(--good); } .live-tag i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.live-tag { display: inline-flex; gap: 6px; align-items: center; color: var(--good); } .live-tag.warn { color: var(--warn); } .live-tag i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .page-head h1 { font-size: 24px; font-weight: 650; margin: 4px 0 3px; letter-spacing: -.2px; }
 .page-head p { margin: 0; color: var(--muted); max-width: 760px; }
 .page-actions { display: flex; gap: 8px; align-items: center; } .updated { color: var(--faint); font-size: 11.5px; margin-right: 6px; }
@@ -412,3 +412,7 @@ tr.ghost td { opacity: .55; } tr.row-bad td:first-child { box-shadow: inset 3px 
   .mem-wrap { flex-wrap: wrap; }
   .hbar { grid-template-columns: minmax(70px, 30%) minmax(0, 1fr) auto; }
 }
+
+/* Registry page */
+#regNote:empty { display: none; } #regNote > * + * { margin-top: 8px; }
+.path-input form, form.path-input { margin: 0; }
