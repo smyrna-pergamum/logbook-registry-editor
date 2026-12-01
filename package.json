@@ -2,7 +2,7 @@
   "name": "logbook-registry-editor",
   "private": true,
   "version": "0.1.0",
-  "description": "Logbook Registry Editor - Windows Registry, dconf/GSettings and macOS defaults",
+  "description": "Logbook Registry Editor - safe Windows Registry editor with automatic .reg backups; offline .reg viewer on Linux and macOS",
   "type": "module",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/smyrna-pergamum/logbook-registry-editor.git" },
@@ -11,7 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "icons": "tauri icon design/icon-1024.png"
+    "icons": "tauri icon src-tauri/icons/icon.png"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.1.0"
