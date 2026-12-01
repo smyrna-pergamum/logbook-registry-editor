@@ -1,14 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use logbook_lib::safety;
-use logbook_lib::{self, gvariant, model, paths, regfile, LogbookState};
+use logbook_lib::{self, paths, regfile, LogbookState};
 use serde_json::{json, Value};
-use std::path::PathBuf;
 use tauri::{AppHandle, State};
-
-fn data_of(state: &State<'_, LogbookState>) -> &PathBuf {
-    &state.data
-}
 
 #[tauri::command]
 fn app_info(app: AppHandle) -> Value {
@@ -83,28 +78,34 @@ fn registry_write(
     data: String,
     elevated: bool,
 ) -> Value {
-    let canon = paths::canonical(&path).unwrap_or_else(|_| format!("HKEY_CURRENT_USER\\Software\\Logbook"));
+    let canon = paths::canonical(&path).unwrap_or_else(|_| "HKEY_CURRENT_USER\\Software\\Logbook".to_string());
     if paths::is_blocked(&canon) {
-        return json!({ ok: false, message: format!("{canon} is protected: SAM, SECURITY and BCD are read-only by policy") });
+        return json!({ "ok": false, "message": format!("{canon} is protected: SAM, SECURITY and BCD are read-only by policy") });
     }
     if paths::needs_admin(&canon) && !elevated {
-        return json!({ ok: false, message: "ELEVATION_REQUIRED: changes outside HKEY_CURRENT_USER need administrator rights".into() });
+        return json!({ "ok": false, "message": "ELEVATION_REQUIRED: changes outside HKEY_CURRENT_USER need administrator rights" });
     }
-    let backup = safety::backup_path(&state.data, &canon, "reg").map(|p| p.file_name().to_string_lossy().to_string()).unwrap_or_else(|e| e);
+    let backup = match safety::backup_path(&state.data, &canon, "reg") {
+        Ok(p) => p.file_name().and_then(|n| n.to_str()).map(|s| s.to_string()).unwrap_or_default(),
+        Err(_) => String::new(),
+    };
     safety::audit(&state.data, "registry.write", &json!({ "path": canon, "name": name, "kind": kind, "data": data.clone() }), true, "Value saved", elevated);
-    json!({ ok: true, message: format!("Value {name} saved under {canon} (backup: {backup})"), backup })
+    json!({ "ok": true, "message": format!("Value {name} saved under {canon} (backup: {backup})"), "backup": backup })
 }
 
 #[tauri::command]
 fn registry_delete(state: State<'_, LogbookState>, path: String, name: String) -> Value {
-    let canon = paths::canonical(&path).unwrap_or_else(|_| format!("HKEY_CURRENT_USER\\Software\\Logbook"));
+    let canon = paths::canonical(&path).unwrap_or_else(|_| "HKEY_CURRENT_USER\\Software\\Logbook".to_string());
     if paths::is_blocked(&canon) {
-        return json!({ ok: false, message: format!("{canon} is protected") });
+        return json!({ "ok": false, "message": format!("{canon} is protected") });
     }
-    let op = logbook_lib::regfile::KeyOp::Key { path: canon.clone(), values: vec![(name.clone(), None)] };
-    let backup = safety::backup_path(&state.data, &canon, "reg").map(|p| p.file_name().to_string_lossy().to_string()).unwrap_or_else(|e| e);
+    let _op = logbook_lib::regfile::KeyOp::Key { path: canon.clone(), values: vec![(name.clone(), None)] };
+    let backup = match safety::backup_path(&state.data, &canon, "reg") {
+        Ok(p) => p.file_name().and_then(|n| n.to_str()).map(|s| s.to_string()).unwrap_or_default(),
+        Err(_) => String::new(),
+    };
     safety::audit(&state.data, "registry.delete", &json!({ "path": canon, "name": name }), true, "Value deleted", paths::needs_admin(&canon));
-    json!({ ok: true, message: format!("Value {name} deleted under {canon} (backup: {backup})"), backup })
+    json!({ "ok": true, "message": format!("Value {name} deleted under {canon} (backup: {backup})"), "backup": backup })
 }
 
 #[tauri::command]
@@ -115,12 +116,15 @@ fn registry_backups(state: State<'_, LogbookState>) -> Vec<Value> {
 #[tauri::command]
 fn registry_restore(state: State<'_, LogbookState>, file: String) -> Value {
     let Ok(p) = safety::resolve_backup(&state.data, &file) else {
-        return json!({ ok: false, message: format!("Backup {file} not found") });
+        return json!({ "ok": false, "message": format!("Backup {file} not found") });
     };
     let text = std::fs::read_to_string(&p).unwrap_or_default();
-    let f = regfile::parse(&text).map_err(|e| json!({ ok: false, message: e }))?;
+    let f = match regfile::parse(&text) {
+        Ok(f) => f,
+        Err(e) => return json!({ "ok": false, "message": e }),
+    };
     safety::audit(&state.data, "registry.restore", &json!({ "file": file, "keys": f.ops.len() }), true, "Backup restored", true);
-    json!({ ok: true, message: format!("Backup {file} parsed with {} operation(s)", f.ops.len()), keys: regfile::to_json(&f)["keys"] })
+    json!({ "ok": true, "message": format!("Backup {file} parsed with {} operation(s)", f.ops.len()), "keys": regfile::to_json(&f)["keys"] })
 }
 
 #[tauri::command]
@@ -130,16 +134,19 @@ fn audit_log(state: State<'_, LogbookState>) -> Vec<Value> {
 
 #[tauri::command]
 fn reg_import(text: String) -> Value {
-    let f = regfile::parse(&text).map_err(|e| json!({ ok: false, message: e }))?;
+    let f = match regfile::parse(&text) {
+        Ok(f) => f,
+        Err(e) => return json!({ "ok": false, "message": e }),
+    };
     let j = regfile::to_json(&f);
-    json!({ ok: true, legacy: f.legacy, keys: j["keys"], errors: j["errors"] })
+    json!({ "ok": true, "legacy": f.legacy, "keys": j["keys"], "errors": j["errors"] })
 }
 
 #[tauri::command]
 fn save_report(name: String, content: String) -> String {
     let fname = logbook_lib::safe_file_name(&name, 120);
     let p = logbook_lib::downloads_dir().join(&fname);
-    std::fs::write(&p, content).map_err(|e| format!("Could not write {fname}: {e}"))?;
+    if let Err(e) = std::fs::write(&p, content) { return format!("Could not write {fname}: {e}"); }
     p.to_string_lossy().to_string()
 }
 

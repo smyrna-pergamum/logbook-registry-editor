@@ -244,7 +244,7 @@ pub fn dotted_children(names: &[String], prefix: &str) -> Vec<(String, String, b
         }
     }
     let mut v: Vec<_> = map.into_iter().map(|(seg, (item, deeper))| (seg.clone(), format!("{pre}{seg}"), item, deeper)).collect();
-    v.sort_by(|a, b| a.0.to_lowercase().cmp(&b.0.to_lowercase()));
+    v.sort_by_key(|a| a.0.to_lowercase());
     v
 }
 

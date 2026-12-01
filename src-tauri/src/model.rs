@@ -223,7 +223,11 @@ pub fn utf16z(s: &str) -> Vec<u8> {
 }
 
 fn utf16_units(b: &[u8]) -> Vec<u16> {
-    b.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect()
+    b.as_chunks::<2>()
+        .0
+        .iter()
+        .map(|c| u16::from_le_bytes([c[0], c[1]]))
+        .collect()
 }
 
 pub fn from_utf16z(b: &[u8]) -> String {

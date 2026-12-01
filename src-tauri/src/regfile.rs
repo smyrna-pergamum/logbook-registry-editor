@@ -28,7 +28,12 @@ pub struct RegFile {
 /// Decode file bytes: UTF-16LE (regedit default, with BOM), UTF-8 with or without BOM.
 pub fn decode(bytes: &[u8]) -> String {
     if bytes.starts_with(&[0xFF, 0xFE]) {
-        let u: Vec<u16> = bytes[2..].chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+        let u: Vec<u16> = bytes[2..]
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|c| u16::from_le_bytes([c[0], c[1]]))
+            .collect();
         return String::from_utf16_lossy(&u);
     }
     let b = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
@@ -65,8 +70,10 @@ pub fn parse(text: &str) -> Result<RegFile, String> {
         }
     }
 
-    let mut current: Option<(String, Vec<(String, Option<RegData>)>)> = None;
-    let flush = |cur: &mut Option<(String, Vec<(String, Option<RegData>)>)>, ops: &mut Vec<KeyOp>| {
+    type KeyValues = Vec<(String, Option<RegData>)>;
+    type Current = Option<(String, KeyValues)>;
+    let mut current: Current = None;
+    let flush = |cur: &mut Current, ops: &mut Vec<KeyOp>| {
         if let Some((path, values)) = cur.take() {
             ops.push(KeyOp::Key { path, values });
         }

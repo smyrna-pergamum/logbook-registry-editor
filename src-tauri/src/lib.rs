@@ -6,8 +6,7 @@ pub mod paths;
 pub mod regfile;
 pub mod safety;
 
-use serde_json::Value;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 /// Stable platform identifier used by the UI and the reports.
 pub const PLATFORM: &str = if cfg!(windows) {
@@ -33,36 +32,36 @@ pub fn data_dir() -> PathBuf {
 pub fn is_elevated() -> bool {
     #[cfg(windows)]
     {
-        use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, INVALID_HANDLE_VALUE};
-        use windows_sys::Win32::Security::{GetTokenInformation, TokenElevation, TOKEN_ELEVATION, TOKEN_QUERY};
-        use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
+        unsafe {
+            use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, INVALID_HANDLE_VALUE};
+            use windows_sys::Win32::Security::{GetTokenInformation, TokenElevation, TOKEN_ELEVATION, TOKEN_QUERY};
+            use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 
-        struct Handle(HANDLE);
-        impl Drop for Handle {
-            fn drop(&mut self) {
-                if !self.0.is_null() && self.0 != INVALID_HANDLE_VALUE {
-                    unsafe { CloseHandle(self.0) };
+            struct Handle(HANDLE);
+            impl Drop for Handle {
+                fn drop(&mut self) {
+                    if !self.0.is_null() && self.0 != INVALID_HANDLE_VALUE {
+                        unsafe { CloseHandle(self.0) };
+                    }
                 }
             }
-        }
 
-        let mut token: HANDLE = std::ptr::null_mut();
-        if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) == 0 {
-            return false;
-        }
-        let token = Handle(token);
-        let mut elev = TOKEN_ELEVATION { TokenIsElevated: 0 };
-        let mut ret: u32 = 0;
-        let ok = unsafe {
-            GetTokenInformation(
+            let mut token: HANDLE = std::ptr::null_mut();
+            if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) == 0 {
+                return false;
+            }
+            let token = Handle(token);
+            let mut elev = TOKEN_ELEVATION { TokenIsElevated: 0 };
+            let mut ret: u32 = 0;
+            let ok = GetTokenInformation(
                 token.0,
                 TokenElevation,
                 &mut elev as *mut TOKEN_ELEVATION as *mut core::ffi::c_void,
                 std::mem::size_of::<TOKEN_ELEVATION>() as u32,
                 &mut ret,
-            )
-        };
-        ok != 0 && elev.TokenIsElevated != 0
+            );
+            ok != 0 && elev.TokenIsElevated != 0
+        }
     }
     #[cfg(not(windows))]
     {
