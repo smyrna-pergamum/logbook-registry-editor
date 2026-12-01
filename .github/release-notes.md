@@ -2,21 +2,21 @@
 
 ## v{{VERSION}}
 
-Logbook Registry Editor v{{VERSION}} — Windows Registry, GNOME dconf/GSettings and macOS defaults in one safe editor.
+Logbook Registry Editor v{{VERSION}} — a safe Windows Registry editor with an automatic `.reg` backup before every change.
 
-- Typed registry value browsing with human-readable display values
-- Automatic `.reg` backups before every write, with one-click restore
-- Audit trail of every change (arguments, result, elevation state)
-- `.reg` import / export (version 5.00 and legacy REGEDIT4)
-- Protected read-only areas (SAM / SECURITY / BCD)
+- Browse all five hives, keys and typed values (REG_SZ, REG_EXPAND_SZ, REG_MULTI_SZ, REG_DWORD, REG_QWORD, REG_BINARY, other types shown as hex)
+- Create, modify and delete values; a `.reg` backup of the previous state is written first
+- One-click restore from the Backups page (the current state is backed up again before restoring)
+- Audit trail of every change attempt (arguments, result, elevation state)
+- Export a key as `.reg`; open `.reg` files (Version 5.00 and REGEDIT4) read-only
+- Protected areas (SAM / SECURITY / BCD) are never read or modified; system-critical areas need an extra confirmation
 
-### Highlights
+### Platforms
 
-- Tauri 2 desktop shell on Windows (NSIS / MSI), Linux (deb / rpm) and macOS (app / dmg)
-- Rust backend (`src-tauri`) with the `.reg` codec, safety checks and backup storage
-- Frontend (`src/`) shares one design system with the rest of the PELORUS tool family
+- Windows (NSIS / MSI): full registry editor
+- Linux (deb / rpm / AppImage) and macOS (app / dmg): offline `.reg` viewer, backups and activity log only — the Windows Registry does not exist there and is shown as N/A
 
 ### Known limitations
 
-- Changes outside HKEY_CURRENT_USER require an elevated session (UAC relaunch on Windows)
-- macOS defaults editing is read-only in the current build
+- Changes outside HKEY_CURRENT_USER require an elevated session (UAC restart)
+- Keys cannot be created, renamed or deleted yet; export covers one key without its subkeys
