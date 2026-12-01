@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   LINUX_DEPS: libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf rpm
@@ -40,6 +40,9 @@ jobs:
         working-directory: src-tauri
       - run: cargo test --lib
         working-directory: src-tauri
+      # Headless smoke test: on Windows it really reads HKCU\Software, elsewhere it must report "registry": false.
+      - run: cargo run --quiet -- --self-test
+        working-directory: src-tauri
 
   # On a v* tag: create the release as a draft first, so it only becomes
   # public once every platform has uploaded its files.
@@ -47,6 +50,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     outputs:
       id: ${{ steps.create.outputs.id }}
     steps:
@@ -68,6 +73,8 @@ jobs:
     name: bundle (${{ matrix.name }})
     needs: [test, create-release]
     if: ${{ !cancelled() && needs.test.result == 'success' && needs.create-release.result != 'failure' }}
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -118,6 +125,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [create-release, bundle]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
