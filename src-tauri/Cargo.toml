@@ -1,6 +1,6 @@
 [package]
 name = "logbook-registry-editor"
-version = "0.1.0"
+version = "0.1.1"
 description = "Logbook Registry Editor - safe Windows Registry editor with automatic .reg backups; offline .reg viewer on Linux and macOS"
 authors = ["smyrna-pergamum"]
 edition = "2021"
