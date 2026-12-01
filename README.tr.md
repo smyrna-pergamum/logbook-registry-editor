@@ -1,6 +1,6 @@
 # Logbook Registry Editor
 
-**🇹🇷 Türkçe** · [🇩🇪 Deutsch](README.de.md)
+[🇬🇧 English](README.md) · **🇹🇷 Türkçe** · [🇩🇪 Deutsch](README.de.md)
 
 **Güvenli Windows Kayıt Defteri (Registry) düzenleyicisi** — Tauri 2 + Rust + vanilla JS.
 
