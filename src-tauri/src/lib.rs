@@ -1,8 +1,10 @@
 //! Shared state, data directory and cross-platform helpers for Logbook Registry Editor.
 
+pub mod editor;
 pub mod gvariant;
 pub mod model;
 pub mod paths;
+pub mod platform;
 pub mod regfile;
 pub mod safety;
 
@@ -23,9 +25,18 @@ pub struct LogbookState {
     pub data: PathBuf,
 }
 
+/// Per-user data folder: `%APPDATA%` on Windows, `~/Library/Application Support`
+/// on macOS, `$XDG_DATA_HOME` (or `~/.local/share`) on Linux.
 pub fn data_dir() -> PathBuf {
-    let base = std::env::var_os(if cfg!(windows) { "APPDATA" } else { "HOME" }).map(PathBuf::from).unwrap_or_default();
-    base.join("LogbookRegistryEditor")
+    let var = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let base = if cfg!(windows) {
+        var("APPDATA")
+    } else if cfg!(target_os = "macos") {
+        var("HOME").map(|h| h.join("Library").join("Application Support"))
+    } else {
+        var("XDG_DATA_HOME").or_else(|| var("HOME").map(|h| h.join(".local").join("share")))
+    };
+    base.unwrap_or_else(std::env::temp_dir).join("LogbookRegistryEditor")
 }
 
 /// Is the current process running elevated (Windows: token, Unix: euid 0)?
@@ -63,8 +74,9 @@ pub fn is_elevated() -> bool {
             ok != 0 && elev.TokenIsElevated != 0
         }
     }
-    #[cfg(not(windows))]
+    #[cfg(unix)]
     {
+        // SAFETY: geteuid has no preconditions and cannot fail.
         unsafe { libc::geteuid() == 0 }
     }
 }
@@ -78,11 +90,5 @@ pub fn downloads_dir() -> PathBuf {
 
 /// Keep only characters that are safe in a file name.
 pub fn safe_file_name(name: &str, max: usize) -> String {
-    let s: String = name
-        .chars()
-        .map(|c| if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') { c } else { '_' })
-        .collect();
-    let s = s.trim_matches(|c| c == '.' || c == '_').to_string();
-    let s: String = s.chars().take(max).collect();
-    if s.is_empty() { "unnamed".into() } else { s }
+    safety::sanitize(name, max)
 }
