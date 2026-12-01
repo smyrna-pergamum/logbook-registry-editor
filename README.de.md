@@ -1,6 +1,6 @@
 # Logbook Registry Editor
 
-[🇹🇷 Türkçe](README.md) · **🇩🇪 Deutsch**
+[🇬🇧 English](README.md) · [🇹🇷 Türkçe](README.tr.md) · **🇩🇪 Deutsch**
 
 **Sicherer Editor für die Windows-Registrierung (Registry)**: Tauri 2 + Rust + Vanilla JS.
 
