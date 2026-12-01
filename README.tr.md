@@ -1,40 +1,59 @@
-# Logbook Registry Editor
+<p align="center">
+  <img src="src-tauri/icons/icon.png" width="112" alt="Logbook Registry Editor simgesi">
+</p>
 
-[🇬🇧 English](README.md) · **🇹🇷 Türkçe** · [🇩🇪 Deutsch](README.de.md)
+<h1 align="center">Logbook Registry Editor</h1>
 
-**Güvenli Windows Kayıt Defteri (Registry) düzenleyicisi** — Tauri 2 + Rust + vanilla JS.
+<p align="center">
+  <b>Güvenli Windows Kayıt Defteri (Registry) düzenleyicisi</b> — Tauri 2 + Rust + vanilla JS.<br>
+  Registry'deki her değişiklik önce yedeklenir, sonra uygulanır ve kayda geçirilir.
+</p>
+
+<p align="center">
+  <a href="https://github.com/smyrna-pergamum/logbook-registry-editor/releases/latest"><img src="https://img.shields.io/github/v/release/smyrna-pergamum/logbook-registry-editor?color=2D7659&label=sürüm" alt="En son sürüm"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/smyrna-pergamum/logbook-registry-editor?color=2D7659" alt="Lisans: MIT"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-173C33" alt="Platform: Windows 10/11">
+  <a href="https://github.com/smyrna-pergamum/logbook-registry-editor/releases"><img src="https://img.shields.io/github/downloads/smyrna-pergamum/logbook-registry-editor/total?color=2D7659" alt="İndirme sayısı"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/smyrna-pergamum/logbook-registry-editor/releases/latest"><b>⬇ Windows için indirin</b></a>
+  &nbsp;·&nbsp; <a href="#özellikler">Özellikler</a>
+  &nbsp;·&nbsp; <a href="#hızlı-başlangıç">Hızlı başlangıç</a>
+  &nbsp;·&nbsp; <a href="#platform-desteği">Platform desteği</a>
+  &nbsp;·&nbsp; <a href="#güvenlik-modeli">Güvenlik modeli</a>
+  &nbsp;·&nbsp; <a href="#yol-haritası">Yol haritası</a>
+</p>
+
+![Logbook Registry Editor: registry gezgini, otomatik yedekli değer düzenleme, yedekler ve etkinlik kaydı](docs/screenshots/registry.png)
+
+Logbook Registry Editor, Tauri 2, Rust ve vanilla JavaScript ile oluşturulmuş güvenli bir Windows Kayıt Defteri düzenleyicisidir.
 
 > Gemilerde *logbook* (seyir defteri), gemide olan her şeyin zaman damgasıyla kaydedildiği defterdir.
 > Logbook Registry Editor da registry'de yapılan her değişikliği önce yedekler, sonra uygular ve kayda geçirir.
 
 **İlke:** Logbook işletim sisteminin vermediği hiçbir veriyi uydurmaz. Windows Registry yalnızca Windows'ta vardır; Linux ve macOS'ta registry **N/A** olarak gösterilir ve uygulama yalnızca çevrimdışı `.reg` görüntüleyici olarak çalışır. Tarayıcı önizleme modunda (`npm run dev`) tüm veriler simülasyondur ve bu, ekranın üst kısmında sürekli bir bantla belirtilir.
 
-![CI](https://img.shields.io/github/actions/workflow/status/smyrna-pergamum/logbook-registry-editor/build.yml?label=CI)
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Release](https://img.shields.io/github/v/release/smyrna-pergamum/logbook-registry-editor?label=release)
-![Tauri](https://img.shields.io/badge/built%20with-Tauri-24C8DF.svg?logo=tauri)
+## Özellikler
 
----
+- **Registry gezgini:** Beş hive (HKCR, HKCU, HKLM, HKU, HKCC), adres çubuğu (`HKLM\...`, `Computer\...`, `/` ayraçları kabul edilir), üst anahtara çıkma, alt anahtar listesi, tipli değer tablosu (filtre, sıralama, CSV dışa aktarma).
+- **Tipli değer düzenleme:** Değer oluşturma, değiştirme ve silme — her değişiklikten önce otomatik `.reg` yedeği.
+- **`.reg` dışa aktarma:** Anahtarın değerlerini `.reg` (Version 5.00) olarak dışa aktarma ve anahtarın HTML rapor anlık görüntüsü oluşturma.
+- **Çevrimdışı `.reg` görüntüleyici:** `.reg` dosyasını salt okunur açma (UTF-16LE veya UTF-8, Version 5.00 ve REGEDIT4), satır numaralı hata listesi.
+- **Yedekler:** Yedek listesi, içerik önizleme, tek tıkla **geri yükleme** (geri yüklemeden önce mevcut durum yeniden yedeklenir).
+- **Etkinlik kaydı:** Her değişiklik denemesi: zaman, eylem, sonuç (başarılı/başarısız), mesaj, yetki durumu, kullanıcı.
 
-## İçerik / Contents
+Desteklenen değer tipleri:
 
-- [Hızlı Başlangıç](#hızlı-başlangıç)
-- [Ekran görüntüleri](#ekran-görüntüleri)
-- [Özellikler](#özellikler)
-- [Platform desteği](#platform-desteği)
-- [Kurulum](#kurulum)
-- [Derleme](#derleme)
-- [Güvenlik modeli](#güvenlik-modeli)
-- [Proje yapısı](#proje-yapısı)
-- [Bilinen sınırlamalar](#bilinen-sınırlamalar)
-- [Yol haritası](#yol-haritası)
-- [Katkı](#katkı)
-- [Değişiklik günlüğü](#değişiklik-günlüğü)
-- [Lisans](#lisans)
+| Tip | Görüntüleme | Düzenleme |
+|---|---|---|
+| `REG_SZ`, `REG_EXPAND_SZ` | metin | ✅ |
+| `REG_MULTI_SZ` | satır başına bir metin | ✅ (boş satıra izin verilmez) |
+| `REG_DWORD`, `REG_QWORD` | `0x…` + ondalık | ✅ (ondalık veya `0x` hex, taşma reddedilir) |
+| `REG_BINARY` | hex baytlar | ✅ (`de ad be ef`, `de,ad`, `0xde` …) |
+| Diğerleri (`REG_NONE`, `REG_LINK`, kaynak listeleri…) | hex | yalnızca görüntüleme / dışa aktarma |
 
----
-
-## Hızlı Başlangıç
+## Hızlı başlangıç
 
 Uygulamayı en son [sürümden](https://github.com/smyrna-pergamum/logbook-registry-editor/releases) yükleyin, sonra:
 
@@ -51,42 +70,15 @@ npm run tauri dev
 
 Arayüz `http://127.0.0.1:5173` adresinde tarayıcı önizleme modunda çalışır (simülasyon verisi).
 
----
+## Kurulum
 
-## Ekran görüntüleri
+Önceden derlenmiş kurulum dosyaları [Releases](https://github.com/smyrna-pergamum/logbook-registry-editor/releases) sayfasında yayınlanmaktadır:
 
-| Registry gezgini | Değer düzenleme (otomatik yedek uyarısı) |
-|---|---|
-| ![Registry](docs/screenshots/registry.png) | ![Değer düzenleme](docs/screenshots/edit-value.png) |
-| **Yedekler** | **Etkinlik kaydı** |
-| ![Yedekler](docs/screenshots/backups.png) | ![Etkinlik kaydı](docs/screenshots/activity-log.png) |
+- **Windows:** NSIS `.exe` kurulum dosyası + `.msi`
+- **Linux:** `.deb`, `.rpm`, `.AppImage`
+- **macOS:** `.app` + `.dmg`
 
-*Görüntüler tarayıcı önizleme modundan alınmıştır (`npm run dev`); veriler simülasyondur ve üst bantta "SIMULATED DATA" yazar. Masaüstü uygulamasında Windows'ta gerçek registry, Linux/macOS'ta çevrimdışı `.reg` görüntüleyici gösterilir.*
-
----
-
-## Özellikler
-
-| Ekran | İçerik |
-|---|---|
-| **Registry** | Beş hive (HKCR, HKCU, HKLM, HKU, HKCC), adres çubuğu (`HKLM\...`, `Computer\...`, `/` ayraçları kabul edilir), üst anahtara çıkma, alt anahtar listesi, tipli değer tablosu (filtre, sıralama, CSV) |
-| | Değer **oluşturma / değiştirme / silme** — her değişiklikten önce otomatik `.reg` yedeği |
-| | Anahtarın değerlerini `.reg` olarak dışa aktarma (Version 5.00), anahtarın HTML rapor anlık görüntüsü |
-| | `.reg` dosyasını **salt okunur** açma (UTF-16LE veya UTF-8, Version 5.00 ve REGEDIT4), satır numaralı hata listesi |
-| **Backups** | Yedek listesi, içerik önizleme, tek tıkla **geri yükleme** (geri yüklemeden önce mevcut durum yeniden yedeklenir) |
-| **Activity Log** | Her değişiklik denemesi: zaman, eylem, sonuç (başarılı/başarısız), mesaj, yetki durumu, kullanıcı |
-
-Desteklenen değer tipleri:
-
-| Tip | Görüntüleme | Düzenleme |
-|---|---|---|
-| `REG_SZ`, `REG_EXPAND_SZ` | metin | ✅ |
-| `REG_MULTI_SZ` | satır başına bir metin | ✅ (boş satıra izin verilmez) |
-| `REG_DWORD`, `REG_QWORD` | `0x…` + ondalık | ✅ (ondalık veya `0x` hex, taşma reddedilir) |
-| `REG_BINARY` | hex baytlar | ✅ (`de ad be ef`, `de,ad`, `0xde` …) |
-| Diğerleri (`REG_NONE`, `REG_LINK`, kaynak listeleri…) | hex | yalnızca görüntüleme / dışa aktarma |
-
----
+Platformunuza uygun dosyayı indirin, kurun ve Logbook Registry Editor'ı başlatın. Her platform GitHub Actions üzerinden kendi üzerinde derlenir; `v*` etiketi atıldığında bir taslak yayın oluşturulur ve tüm platform paketleri yüklendikten sonra yayınlanır.
 
 ## Platform desteği
 
@@ -105,59 +97,6 @@ Linux/macOS'ta registry komutları `UNSUPPORTED:` hatası döndürür; arayüz b
 
 `src-tauri/src/gvariant.rs` GNOME dconf/GSettings metin biçimleri için test edilmiş yardımcı fonksiyonlar içerir; **henüz arayüze bağlı değildir** (dconf düzenleme bu sürümde yok).
 
----
-
-## Kurulum
-
-Önceden derlenmiş kurulum dosyaları [Releases](https://github.com/smyrna-pergamum/logbook-registry-editor/releases) sayfasında yayınlanmaktadır:
-
-- **Windows:** NSIS `.exe` kurulum dosyası + `.msi`
-- **Linux:** `.deb`, `.rpm`, `.AppImage`
-- **macOS:** `.app` + `.dmg`
-
-Platformunuza uygun dosyayı indirin, kurun ve Logbook Registry Editor'ı başlatın. Her platform GitHub Actions üzerinden kendi üzerinde derlenir; `v*` etiketi atıldığında bir taslak yayın oluşturulur ve tüm platform paketleri yüklendikten sonra yayınlanır.
-
----
-
-## Derleme
-
-Ön koşullar: **Node.js 20+**, **Rust 1.88+** (stable) ve Tauri 2 sistem bağımlılıkları.
-
-| OS | Ek gereksinimler |
-|---|---|
-| Windows 10/11 | Visual Studio Build Tools (MSVC + Windows SDK), WebView2 (Windows 11'de hazır) |
-| Linux | `sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev build-essential pkg-config` (Fedora / Arch eşdeğerleri) |
-| macOS 11+ | Xcode Command Line Tools (`xcode-select --install`) |
-
-```bash
-npm install
-npm run tauri dev        # geliştirme (canlı yenileme)
-npm run tauri build      # dağıtım paketi
-```
-
-Çıktılar `src-tauri/target/release/bundle/` altında:
-
-- **Windows:** NSIS `.exe` kurulum + `.msi`
-- **Linux:** `.deb`, `.rpm`, `.AppImage`
-- **macOS:** `.app` + `.dmg`
-
-Her platform kendi üzerinde derlenir. `.github/workflows/build.yml` üç platformda `cargo clippy -- -D warnings`, `cargo test --lib` ve headless self-test çalıştırır, ardından tauri-action ile paketleri üretir (macOS için Apple Silicon ve Intel ayrı). `v*` etiketi atıldığında önce taslak release oluşturulur, tüm platformlar yüklendikten sonra yayınlanır.
-
-**Sadece arayüz:** `npm run dev` → `http://127.0.0.1:5173`, bellek içi simülasyon (hiçbir şey okunmaz veya yazılmaz).
-
-**Headless test:**
-
-```bash
-logbook-registry-editor --self-test          # JSON rapor, çıkış kodu 0 = başarılı
-cd src-tauri && cargo test --lib             # codec, doğrulama, koruma kuralları, yedek/geri yükleme akışı
-```
-
-`cargo test`, gerçek registry yerine bellek içi bir backend kullanarak yaz → yedekle → geri yükle akışının tamamını her işletim sisteminde test eder.
-
-İkonları yeniden üretmek için: `npm run icons` (`src-tauri/icons/icon.png` kaynağından).
-
----
-
 ## Güvenlik modeli
 
 Her değişiklik şu sırayla işlenir: **doğrulama → koruma kuralları → yedek → yazma → denetim kaydı**. Herhangi bir adım başarısız olursa registry'ye dokunulmaz.
@@ -174,8 +113,6 @@ Her değişiklik şu sırayla işlenir: **doğrulama → koruma kuralları → y
 
 Veri klasörü: Windows `%APPDATA%\LogbookRegistryEditor`, macOS `~/Library/Application Support/LogbookRegistryEditor`, Linux `$XDG_DATA_HOME/LogbookRegistryEditor` (varsayılan `~/.local/share/...`).
 
----
-
 ## Proje yapısı
 
 ```
@@ -185,8 +122,7 @@ Veri klasörü: Windows `%APPDATA%\LogbookRegistryEditor`, macOS `~/Library/Appl
 │   ├── api.js                 Tauri IPC köprüsü, ELEVATION_REQUIRED / CONFIRM_CRITICAL akışı
 │   ├── demo.js                yalnızca tarayıcı önizlemesi: bellek içi simülasyon
 │   ├── ui.js                  tablo, dialog, drawer, toast bileşenleri
-│   ├── pages/registry.js      Registry, Backups ve Activity Log ekranları
-│   └── styles.css
+│   └── pages/registry.js      Registry, Backups ve Activity Log ekranları
 └── src-tauri/
     ├── tauri.conf.json        pencere, CSP, paket hedefleri (nsis/msi/deb/rpm/appimage/app/dmg)
     ├── capabilities/          yalnızca core:default
@@ -206,8 +142,6 @@ Veri klasörü: Windows `%APPDATA%\LogbookRegistryEditor`, macOS `~/Library/Appl
 
 Kendi Windows tabanlı işletim sisteminize (ör. XP-AI OS) taşımak için `platform/` altına yeni bir dosya ekleyip `editor::Backend` trait'ini (4 fonksiyon: `read_key`, `get_value`, `set_value`, `delete_value`) uygulamanız ve `platform/mod.rs` içinde `cfg` ile seçmeniz yeterlidir. Desteklenmeyen her şey için `Err("UNSUPPORTED: …")` döndürün; arayüz bunu N/A olarak gösterir.
 
----
-
 ## Bilinen sınırlamalar
 
 Planlanan çözümler için bkz. [Yol haritası](#yol-haritası).
@@ -217,25 +151,21 @@ Planlanan çözümler için bkz. [Yol haritası](#yol-haritası).
 - WOW6432Node (32-bit görünüm) ayrı bir görünüm olarak sunulmaz; doğrudan `HKLM\SOFTWARE\WOW6432Node` yolu ile gezilebilir.
 - Windows dışı platformlarda düzenleme yoktur (tasarım gereği).
 
----
-
 ## Yol haritası
+
+Planlanan özellikler. Planlar değişebilir; fikir ve oylarınız için [Issues](https://github.com/smyrna-pergamum/logbook-registry-editor/issues) sayfasına göz atabilirsiniz.
 
 | Durum | Hedef |
 |---|---|
-| ✅ Tamamlandı | Gerçek registry okuma/yazma/silme, değişiklik öncesi `.reg` yedeği, geri yükleme, denetim kaydı, kritik alan onayı, UAC, Linux/macOS'ta dürüst N/A + `.reg` görüntüleyici, 3 platformda CI |
-| 🔜 Sıradaki | Anahtar oluşturma / yeniden adlandırma / silme (yedekli) |
-| 🔜 Sıradaki | `.reg` içe aktarmayı registry'ye **uygulama** — önizleme + fark (diff) + otomatik yedek + onay |
-| 🔜 Sıradaki | Alt anahtarları kapsayan özyinelemeli `.reg` dışa aktarma |
-| 🗓️ Planlı | WOW6432Node (32-bit) görünüm anahtarı, yer imleri / sık kullanılanlar, registry içinde arama |
-| 🗓️ Planlı | Değişiklik geçmişi zaman çizelgesi (anahtar başına) ve iki yedek arasında karşılaştırma |
-| 🗓️ Planlı | Linux'ta dconf/GSettings düzenleme (`gvariant.rs` yardımcıları hazır), macOS `defaults` okuma |
-| 🗓️ Planlı | Kendi Windows tabanlı işletim sistemi (XP-AI OS) için `platform/` backend'i |
-| 💡 Fikir | İmzalı / hash'li yedekler, denetim kaydının dışa aktarılması (SIEM için JSON), arayüz dilleri TR/DE/EN |
-
-Öneriler için bir [issue](https://github.com/smyrna-pergamum/logbook-registry-editor/issues) açabilirsiniz.
-
----
+| [x] Tamamlandı | Gerçek registry okuma/yazma/silme, değişiklik öncesi `.reg` yedeği, geri yükleme, denetim kaydı, kritik alan onayı, UAC, Linux/macOS'ta dürüst N/A + `.reg` görüntüleyici, 3 platformda CI |
+| [ ] Sıradaki | Anahtar oluşturma / yeniden adlandırma / silme (yedekli) |
+| [ ] Sıradaki | `.reg` içe aktarmayı registry'ye **uygulama** — önizleme + fark (diff) + otomatik yedek + onay |
+| [ ] Sıradaki | Alt anahtarları kapsayan özyinelemeli `.reg` dışa aktarma |
+| [ ] Planlı | WOW6432Node (32-bit) görünüm anahtarı, yer imleri / sık kullanılanlar, registry içinde arama |
+| [ ] Planlı | Değişiklik geçmişi zaman çizelgesi (anahtar başına) ve iki yedek arasında karşılaştırma |
+| [ ] Planlı | Linux'ta dconf/GSettings düzenleme (`gvariant.rs` yardımcıları hazır), macOS `defaults` okuma |
+| [ ] Planlı | Kendi Windows tabanlı işletim sistemi (XP-AI OS) için `platform/` backend'i |
+| [ ] Fikir | İmzalı / hash'li yedekler, denetim kaydının dışa aktarılması (SIEM için JSON), arayüz dilleri TR/DE/EN |
 
 ## Katkı
 
@@ -255,8 +185,6 @@ Katkılar memnuniyetle karşılanır. Ayrıntılar: [CONTRIBUTING.md](CONTRIBUTI
 5. Pull request açın: ne değiştiğini, neden değiştiğini ve nasıl test ettiğinizi yazın. Arayüz değişikliklerine ekran görüntüsü ekleyin.
 
 Güvenlik açığı bulduysanız lütfen herkese açık issue yerine GitHub'ın **Security → Report a vulnerability** özelliğini kullanın.
-
----
 
 ## Değişiklik günlüğü
 

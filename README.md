@@ -1,40 +1,59 @@
-# Logbook Registry Editor
+<p align="center">
+  <img src="src-tauri/icons/icon.png" width="112" alt="Logbook Registry Editor icon">
+</p>
 
-**🇬🇧 English** · [🇹🇷 Türkçe](README.tr.md) · [🇩🇪 Deutsch](README.de.md)
+<h1 align="center">Logbook Registry Editor</h1>
 
-**A safe Windows Registry editor**: Tauri 2 + Rust + vanilla JS.
+<p align="center">
+  <b>A safe Windows Registry editor</b> — Tauri 2 + Rust + vanilla JS.<br>
+  Every registry change is backed up first, then applied, then logged.
+</p>
+
+<p align="center">
+  <a href="https://github.com/smyrna-pergamum/logbook-registry-editor/releases/latest"><img src="https://img.shields.io/github/v/release/smyrna-pergamum/logbook-registry-editor?color=2D7659&label=release" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/smyrna-pergamum/logbook-registry-editor?color=2D7659" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-173C33" alt="Platform: Windows 10/11">
+  <a href="https://github.com/smyrna-pergamum/logbook-registry-editor/releases"><img src="https://img.shields.io/github/downloads/smyrna-pergamum/logbook-registry-editor/total?color=2D7659" alt="Downloads"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/smyrna-pergamum/logbook-registry-editor/releases/latest"><b>⬇ Download for Windows</b></a>
+  &nbsp;·&nbsp; <a href="#features">Features</a>
+  &nbsp;·&nbsp; <a href="#quick-start">Quick start</a>
+  &nbsp;·&nbsp; <a href="#platform-support">Platform support</a>
+  &nbsp;·&nbsp; <a href="#security-model">Security model</a>
+  &nbsp;·&nbsp; <a href="#roadmap">Roadmap</a>
+</p>
+
+![Logbook Registry Editor: registry browser, value editing with automatic backup, backups and activity log](docs/screenshots/registry.png)
+
+Logbook Registry Editor is a safe Windows Registry editor built with Tauri 2, Rust and vanilla JavaScript.
 
 > On a ship, the *logbook* records everything that happens on board, with a timestamp.
 > Logbook Registry Editor works the same way: every registry change is backed up first, then applied, then logged.
 
 **Principle:** Logbook never makes up data the operating system does not provide. The Windows Registry only exists on Windows. On Linux and macOS the registry is shown as **N/A**, and the app works only as an offline `.reg` file viewer. In browser preview mode (`npm run dev`) all data is simulated, and a permanent banner at the top of the window says so.
 
-![CI](https://img.shields.io/github/actions/workflow/status/smyrna-pergamum/logbook-registry-editor/build.yml?label=CI)
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Release](https://img.shields.io/github/v/release/smyrna-pergamum/logbook-registry-editor?label=release)
-![Tauri](https://img.shields.io/badge/built%20with-Tauri-24C8DF.svg?logo=tauri)
+## Features
 
----
+- **Registry browser:** Five hives (HKCR, HKCU, HKLM, HKU, HKCC), an address bar (accepts `HKLM\...`, `Computer\...` and `/` as separator), go up one level, subkey list, typed value table with filter, sort and CSV export.
+- **Typed value editing:** Create, modify and delete values, with an automatic `.reg` backup before every change.
+- **.reg export:** Export a key's values as `.reg` (Version 5.00) and create an HTML report snapshot of a key.
+- **Offline .reg viewer:** Open `.reg` files read-only (UTF-16LE or UTF-8, Version 5.00 and REGEDIT4), with a line-numbered error list.
+- **Backups:** Backup list, content preview, one-click **restore** (the current state is backed up again before restoring).
+- **Activity log:** Every change attempt: time, action, result (success/failure), message, elevation state, user.
 
-## Contents
+Supported value types:
 
-- [Quick Start](#quick-start)
-- [Screenshots](#screenshots)
-- [Features](#features)
-- [Platform support](#platform-support)
-- [Installation](#installation)
-- [Build](#build)
-- [Security model](#security-model)
-- [Project structure](#project-structure)
-- [Known limitations](#known-limitations)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [Changelog](#changelog)
-- [License](#license)
+| Type | Display | Editing |
+|---|---|---|
+| `REG_SZ`, `REG_EXPAND_SZ` | text | ✅ |
+| `REG_MULTI_SZ` | one string per line | ✅ (empty lines not allowed) |
+| `REG_DWORD`, `REG_QWORD` | `0x…` + decimal | ✅ (decimal or `0x` hex, overflow rejected) |
+| `REG_BINARY` | hex bytes | ✅ (`de ad be ef`, `de,ad`, `0xde` …) |
+| Others (`REG_NONE`, `REG_LINK`, resource lists…) | hex | view / export only |
 
----
-
-## Quick Start
+## Quick start
 
 Install the app from the latest [release](https://github.com/smyrna-pergamum/logbook-registry-editor/releases), then:
 
@@ -51,42 +70,15 @@ npm run tauri dev
 
 The UI runs at `http://127.0.0.1:5173` in browser preview mode (simulated data).
 
----
+## Installation
 
-## Screenshots
+Pre-built installers are published on the [Releases](https://github.com/smyrna-pergamum/logbook-registry-editor/releases) page:
 
-| Registry browser | Editing a value (automatic backup notice) |
-|---|---|
-| ![Registry](docs/screenshots/registry.png) | ![Editing a value](docs/screenshots/edit-value.png) |
-| **Backups** | **Activity log** |
-| ![Backups](docs/screenshots/backups.png) | ![Activity log](docs/screenshots/activity-log.png) |
+- **Windows:** NSIS `.exe` installer + `.msi`
+- **Linux:** `.deb`, `.rpm`, `.AppImage`
+- **macOS:** `.app` + `.dmg`
 
-*Screenshots are from browser preview mode (`npm run dev`). The data is simulated and the top banner reads "SIMULATED DATA". The desktop app shows the real registry on Windows and the offline `.reg` viewer on Linux/macOS.*
-
----
-
-## Features
-
-| Screen | What it does |
-|---|---|
-| **Registry** | Five hives (HKCR, HKCU, HKLM, HKU, HKCC), an address bar (accepts `HKLM\...`, `Computer\...` and `/` as separator), go up one level, subkey list, typed value table (filter, sort, CSV) |
-| | **Create / modify / delete** values, with an automatic `.reg` backup before every change |
-| | Export a key's values as `.reg` (Version 5.00), HTML report snapshot of a key |
-| | Open `.reg` files **read-only** (UTF-16LE or UTF-8, Version 5.00 and REGEDIT4), with a line-numbered error list |
-| **Backups** | Backup list, content preview, one-click **restore** (the current state is backed up again before restoring) |
-| **Activity Log** | Every change attempt: time, action, result (success/failure), message, elevation state, user |
-
-Supported value types:
-
-| Type | Display | Editing |
-|---|---|---|
-| `REG_SZ`, `REG_EXPAND_SZ` | text | ✅ |
-| `REG_MULTI_SZ` | one string per line | ✅ (empty lines not allowed) |
-| `REG_DWORD`, `REG_QWORD` | `0x…` + decimal | ✅ (decimal or `0x` hex, overflow rejected) |
-| `REG_BINARY` | hex bytes | ✅ (`de ad be ef`, `de,ad`, `0xde` …) |
-| Others (`REG_NONE`, `REG_LINK`, resource lists…) | hex | view / export only |
-
----
+Download the file for your platform, install it, and launch Logbook Registry Editor. Each platform is built on itself via GitHub Actions; pushing a `v*` tag creates a draft release that is published once every platform package has uploaded.
 
 ## Platform support
 
@@ -105,59 +97,6 @@ On Linux/macOS the registry commands return an `UNSUPPORTED:` error, which the U
 
 `src-tauri/src/gvariant.rs` contains tested helper functions for GNOME dconf/GSettings text formats. They are **not wired to the UI yet** (there is no dconf editing in this version).
 
----
-
-## Installation
-
-Pre-built installers are published on the [Releases](https://github.com/smyrna-pergamum/logbook-registry-editor/releases) page:
-
-- **Windows:** NSIS `.exe` installer + `.msi`
-- **Linux:** `.deb`, `.rpm`, `.AppImage`
-- **macOS:** `.app` + `.dmg`
-
-Download the file for your platform, install it, and launch Logbook Registry Editor. Each platform is built on itself via GitHub Actions; pushing a `v*` tag creates a draft release that is published once every platform package has uploaded.
-
----
-
-## Build
-
-Requirements: **Node.js 20+**, **Rust 1.88+** (stable) and the Tauri 2 system dependencies.
-
-| OS | Additional requirements |
-|---|---|
-| Windows 10/11 | Visual Studio Build Tools (MSVC + Windows SDK), WebView2 (preinstalled on Windows 11) |
-| Linux | `sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev build-essential pkg-config` (or the Fedora / Arch equivalents) |
-| macOS 11+ | Xcode Command Line Tools (`xcode-select --install`) |
-
-```bash
-npm install
-npm run tauri dev        # development (live reload)
-npm run tauri build      # distributable package
-```
-
-Output goes to `src-tauri/target/release/bundle/`:
-
-- **Windows:** NSIS `.exe` installer + `.msi`
-- **Linux:** `.deb`, `.rpm`, `.AppImage`
-- **macOS:** `.app` + `.dmg`
-
-Each platform is built on itself. `.github/workflows/build.yml` runs `cargo clippy -- -D warnings`, `cargo test --lib` and the headless self-test on all three platforms, then builds the packages with tauri-action (separately for Apple Silicon and Intel on macOS). Pushing a `v*` tag first creates a draft release, which is published once every platform has uploaded.
-
-**UI only:** `npm run dev` → `http://127.0.0.1:5173`, in-memory simulation (nothing is read or written).
-
-**Headless test:**
-
-```bash
-logbook-registry-editor --self-test          # JSON report, exit code 0 = success
-cd src-tauri && cargo test --lib             # codec, validation, protection rules, backup/restore flow
-```
-
-`cargo test` exercises the whole write → back up → restore flow on every operating system, using an in-memory backend instead of the real registry.
-
-To regenerate the icons: `npm run icons` (from `src-tauri/icons/icon.png`).
-
----
-
 ## Security model
 
 Every change is processed in this order: **validate → protection rules → backup → write → audit log**. If any step fails, the registry is not touched.
@@ -174,8 +113,6 @@ Every change is processed in this order: **validate → protection rules → bac
 
 Data folder: Windows `%APPDATA%\LogbookRegistryEditor`, macOS `~/Library/Application Support/LogbookRegistryEditor`, Linux `$XDG_DATA_HOME/LogbookRegistryEditor` (default `~/.local/share/...`).
 
----
-
 ## Project structure
 
 ```
@@ -185,8 +122,7 @@ Data folder: Windows `%APPDATA%\LogbookRegistryEditor`, macOS `~/Library/Applica
 │   ├── api.js                 Tauri IPC bridge, ELEVATION_REQUIRED / CONFIRM_CRITICAL flow
 │   ├── demo.js                browser preview only: in-memory simulation
 │   ├── ui.js                  table, dialog, drawer, toast components
-│   ├── pages/registry.js      Registry, Backups and Activity Log screens
-│   └── styles.css
+│   └── pages/registry.js      Registry, Backups and Activity Log screens
 └── src-tauri/
     ├── tauri.conf.json        window, CSP, bundle targets (nsis/msi/deb/rpm/appimage/app/dmg)
     ├── capabilities/          core:default only
@@ -206,8 +142,6 @@ Data folder: Windows `%APPDATA%\LogbookRegistryEditor`, macOS `~/Library/Applica
 
 To port it to your own Windows-based operating system (e.g. XP-AI OS), add a new file under `platform/` that implements the `editor::Backend` trait (4 functions: `read_key`, `get_value`, `set_value`, `delete_value`) and select it with `cfg` in `platform/mod.rs`. Return `Err("UNSUPPORTED: …")` for anything unsupported; the UI shows it as N/A.
 
----
-
 ## Known limitations
 
 See the [Roadmap](#roadmap) for planned fixes.
@@ -217,25 +151,21 @@ See the [Roadmap](#roadmap) for planned fixes.
 - WOW6432Node (32-bit view) is not offered as a separate view; browse `HKLM\SOFTWARE\WOW6432Node` directly.
 - No editing on non-Windows platforms (by design).
 
----
-
 ## Roadmap
+
+Planned features. Plans can change; ideas and votes are welcome in [Issues](https://github.com/smyrna-pergamum/logbook-registry-editor/issues).
 
 | Status | Goal |
 |---|---|
-| ✅ Done | Real registry read/write/delete, `.reg` backup before every change, restore, audit log, critical-area confirmation, UAC, honest N/A + `.reg` viewer on Linux/macOS, CI on 3 platforms |
-| 🔜 Next | Create / rename / delete keys (with backup) |
-| 🔜 Next | **Apply** `.reg` imports to the registry: preview + diff + automatic backup + confirmation |
-| 🔜 Next | Recursive `.reg` export including subkeys |
-| 🗓️ Planned | WOW6432Node (32-bit) view toggle, bookmarks / favourites, search inside the registry |
-| 🗓️ Planned | Per-key change history timeline and comparing two backups |
-| 🗓️ Planned | dconf/GSettings editing on Linux (`gvariant.rs` helpers ready), reading macOS `defaults` |
-| 🗓️ Planned | `platform/` backend for the author's own Windows-based operating system (XP-AI OS) |
-| 💡 Idea | Signed / hashed backups, audit log export (JSON for SIEM), UI languages EN/TR/DE |
-
-Suggestions are welcome as an [issue](https://github.com/smyrna-pergamum/logbook-registry-editor/issues).
-
----
+| [x] Done | Real registry read/write/delete, `.reg` backup before every change, restore, audit log, critical-area confirmation, UAC, honest N/A + `.reg` viewer on Linux/macOS, CI on 3 platforms |
+| [ ] Next | Create / rename / delete keys (with backup) |
+| [ ] Next | **Apply** `.reg` imports to the registry: preview + diff + automatic backup + confirmation |
+| [ ] Next | Recursive `.reg` export including subkeys |
+| [ ] Planned | WOW6432Node (32-bit) view toggle, bookmarks / favourites, search inside the registry |
+| [ ] Planned | Per-key change history timeline and comparing two backups |
+| [ ] Planned | dconf/GSettings editing on Linux (`gvariant.rs` helpers ready), reading macOS `defaults` |
+| [ ] Planned | `platform/` backend for the author's own Windows-based operating system (XP-AI OS) |
+| [ ] Idea | Signed / hashed backups, audit log export (JSON for SIEM), UI languages EN/TR/DE |
 
 ## Contributing
 
@@ -255,8 +185,6 @@ Contributions are welcome. Details: [CONTRIBUTING.md](CONTRIBUTING.md).
 5. Open a pull request describing what changed, why, and how you tested it. Attach screenshots for UI changes.
 
 If you find a security vulnerability, please use GitHub's **Security → Report a vulnerability** instead of a public issue.
-
----
 
 ## Changelog
 

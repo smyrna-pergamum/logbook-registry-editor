@@ -1,38 +1,57 @@
-# Logbook Registry Editor
+<p align="center">
+  <img src="src-tauri/icons/icon.png" width="112" alt="Logbook Registry Editor Symbol">
+</p>
 
-[🇬🇧 English](README.md) · [🇹🇷 Türkçe](README.tr.md) · **🇩🇪 Deutsch**
+<h1 align="center">Logbook Registry Editor</h1>
 
-**Sicherer Editor für die Windows-Registrierung (Registry)**: Tauri 2 + Rust + Vanilla JS.
+<p align="center">
+  <b>Sicherer Editor für die Windows-Registrierung (Registry)</b> — Tauri 2 + Rust + Vanilla JS.<br>
+  Jede Änderung an der Registry wird zuerst gesichert, dann ausgeführt und dann protokolliert.
+</p>
+
+<p align="center">
+  <a href="https://github.com/smyrna-pergamum/logbook-registry-editor/releases/latest"><img src="https://img.shields.io/github/v/release/smyrna-pergamum/logbook-registry-editor?color=2D7659&label=Release" alt="Neueste Version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/smyrna-pergamum/logbook-registry-editor?color=2D7659" alt="Lizenz: MIT"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-173C33" alt="Plattform: Windows 10/11">
+  <a href="https://github.com/smyrna-pergamum/logbook-registry-editor/releases"><img src="https://img.shields.io/github/downloads/smyrna-pergamum/logbook-registry-editor/total?color=2D7659" alt="Downloads"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/smyrna-pergamum/logbook-registry-editor/releases/latest"><b>⬇ Für Windows herunterladen</b></a>
+  &nbsp;·&nbsp; <a href="#funktionen">Funktionen</a>
+  &nbsp;·&nbsp; <a href="#schnellstart">Schnellstart</a>
+  &nbsp;·&nbsp; <a href="#plattformunterstützung">Plattformunterstützung</a>
+  &nbsp;·&nbsp; <a href="#sicherheitsmodell">Sicherheitsmodell</a>
+  &nbsp;·&nbsp; <a href="#roadmap">Roadmap</a>
+</p>
+
+![Logbook Registry Editor: Registry-Browser, Wertbearbeitung mit automatischer Sicherung, Sicherungen und Aktivitätsprotokoll](docs/screenshots/registry.png)
+
+Logbook Registry Editor ist ein sicherer Editor für die Windows-Registrierung, gebaut mit Tauri 2, Rust und Vanilla JavaScript.
 
 > Das *Logbook* (Logbuch) eines Schiffes hält alles, was an Bord geschieht, mit Zeitstempel fest.
 > Der Logbook Registry Editor sichert jede Änderung an der Registry zuerst, führt sie dann aus und protokolliert sie.
 
 **Grundsatz:** Logbook erfindet keine Daten, die das Betriebssystem nicht liefert. Die Windows-Registry gibt es nur unter Windows. Unter Linux und macOS wird die Registry als **N/A** angezeigt, und die Anwendung arbeitet nur als Offline-Betrachter für `.reg`-Dateien. Im Browser-Vorschaumodus (`npm run dev`) sind alle Daten simuliert; ein dauerhaftes Banner oben im Fenster weist darauf hin.
 
-![CI](https://img.shields.io/github/actions/workflow/status/smyrna-pergamum/logbook-registry-editor/build.yml?label=CI)
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Release](https://img.shields.io/github/v/release/smyrna-pergamum/logbook-registry-editor?label=release)
-![Tauri](https://img.shields.io/badge/built%20with-Tauri-24C8DF.svg?logo=tauri)
+## Funktionen
 
----
+- **Registry-Browser:** Fünf Hives (HKCR, HKCU, HKLM, HKU, HKCC), Adressleiste (akzeptiert `HKLM\...`, `Computer\...` und `/` als Trennzeichen), eine Ebene nach oben, Liste der Unterschlüssel, typisierte Wertetabelle mit Filter, Sortierung und CSV-Export.
+- **Typisierte Wertbearbeitung:** Werte anlegen, ändern und löschen, vor jeder Änderung automatisch mit `.reg`-Sicherung.
+- **`.reg`-Export:** Werte eines Schlüssels als `.reg` (Version 5.00) exportieren und HTML-Bericht als Momentaufnahme des Schlüssels erstellen.
+- **Offline-`.reg`-Betrachter:** `.reg`-Dateien schreibgeschützt öffnen (UTF-16LE oder UTF-8, Version 5.00 und REGEDIT4), Fehlerliste mit Zeilennummern.
+- **Sicherungen:** Liste der Sicherungen, Inhaltsvorschau, **Wiederherstellung** mit einem Klick (vorher wird der aktuelle Zustand erneut gesichert).
+- **Aktivitätsprotokoll:** Jeder Änderungsversuch: Zeit, Aktion, Ergebnis (erfolgreich/fehlgeschlagen), Meldung, Rechtestatus, Benutzer.
 
-## Inhalt
+Unterstützte Werttypen:
 
-- [Schnellstart](#schnellstart)
-- [Screenshots](#screenshots)
-- [Funktionen](#funktionen)
-- [Plattformunterstützung](#plattformunterstützung)
-- [Installation](#installation)
-- [Build](#build)
-- [Sicherheitsmodell](#sicherheitsmodell)
-- [Projektstruktur](#projektstruktur)
-- [Bekannte Einschränkungen](#bekannte-einschränkungen)
-- [Roadmap](#roadmap)
-- [Mitwirken](#mitwirken)
-- [Änderungsprotokoll](#änderungsprotokoll)
-- [Lizenz](#lizenz)
-
----
+| Typ | Anzeige | Bearbeitung |
+|---|---|---|
+| `REG_SZ`, `REG_EXPAND_SZ` | Text | ✅ |
+| `REG_MULTI_SZ` | ein Text pro Zeile | ✅ (leere Zeilen nicht erlaubt) |
+| `REG_DWORD`, `REG_QWORD` | `0x…` + dezimal | ✅ (dezimal oder `0x`-Hex, Überlauf wird abgelehnt) |
+| `REG_BINARY` | Hex-Bytes | ✅ (`de ad be ef`, `de,ad`, `0xde` …) |
+| Andere (`REG_NONE`, `REG_LINK`, Ressourcenlisten …) | Hex | nur Anzeige / Export |
 
 ## Schnellstart
 
@@ -51,42 +70,15 @@ npm run tauri dev
 
 Die Benutzeroberfläche läuft im Browser-Vorschaumodus unter `http://127.0.0.1:5173` (simulierte Daten).
 
----
+## Installation
 
-## Screenshots
+Vorgefertigte Installationsdateien werden auf der [Releases](https://github.com/smyrna-pergamum/logbook-registry-editor/releases)-Seite veröffentlicht:
 
-| Registry-Browser | Wert bearbeiten (Hinweis auf automatische Sicherung) |
-|---|---|
-| ![Registry](docs/screenshots/registry.png) | ![Wert bearbeiten](docs/screenshots/edit-value.png) |
-| **Sicherungen** | **Aktivitätsprotokoll** |
-| ![Sicherungen](docs/screenshots/backups.png) | ![Aktivitätsprotokoll](docs/screenshots/activity-log.png) |
+- **Windows:** NSIS-`.exe`-Installer + `.msi`
+- **Linux:** `.deb`, `.rpm`, `.AppImage`
+- **macOS:** `.app` + `.dmg`
 
-*Die Bilder stammen aus dem Browser-Vorschaumodus (`npm run dev`). Die Daten sind simuliert, das obere Banner zeigt „SIMULATED DATA“. In der Desktop-Anwendung wird unter Windows die echte Registry angezeigt, unter Linux/macOS der Offline-`.reg`-Betrachter.*
-
----
-
-## Funktionen
-
-| Bereich | Inhalt |
-|---|---|
-| **Registry** | Fünf Hives (HKCR, HKCU, HKLM, HKU, HKCC), Adressleiste (akzeptiert `HKLM\...`, `Computer\...` und `/` als Trennzeichen), eine Ebene nach oben, Liste der Unterschlüssel, typisierte Wertetabelle (Filter, Sortierung, CSV) |
-| | Werte **anlegen / ändern / löschen**, vor jeder Änderung automatisch mit `.reg`-Sicherung |
-| | Werte eines Schlüssels als `.reg` exportieren (Version 5.00), HTML-Bericht als Momentaufnahme des Schlüssels |
-| | `.reg`-Dateien **schreibgeschützt** öffnen (UTF-16LE oder UTF-8, Version 5.00 und REGEDIT4), Fehlerliste mit Zeilennummern |
-| **Backups** | Liste der Sicherungen, Inhaltsvorschau, **Wiederherstellung** mit einem Klick (vorher wird der aktuelle Zustand erneut gesichert) |
-| **Activity Log** | Jeder Änderungsversuch: Zeit, Aktion, Ergebnis (erfolgreich/fehlgeschlagen), Meldung, Rechtestatus, Benutzer |
-
-Unterstützte Werttypen:
-
-| Typ | Anzeige | Bearbeitung |
-|---|---|---|
-| `REG_SZ`, `REG_EXPAND_SZ` | Text | ✅ |
-| `REG_MULTI_SZ` | ein Text pro Zeile | ✅ (leere Zeilen nicht erlaubt) |
-| `REG_DWORD`, `REG_QWORD` | `0x…` + dezimal | ✅ (dezimal oder `0x`-Hex, Überlauf wird abgelehnt) |
-| `REG_BINARY` | Hex-Bytes | ✅ (`de ad be ef`, `de,ad`, `0xde` …) |
-| Andere (`REG_NONE`, `REG_LINK`, Ressourcenlisten …) | Hex | nur Anzeige / Export |
-
----
+Laden Sie die Datei für Ihre Plattform herunter, installieren Sie sie und starten Sie den Logbook Registry Editor. Jede Plattform wird über GitHub Actions auf sich selbst gebaut; ein `v*`-Tag erstellt einen Release-Entwurf, der veröffentlicht wird, sobald alle Plattformpakete hochgeladen sind.
 
 ## Plattformunterstützung
 
@@ -105,59 +97,6 @@ Unter Linux/macOS geben die Registry-Befehle den Fehler `UNSUPPORTED:` zurück; 
 
 `src-tauri/src/gvariant.rs` enthält getestete Hilfsfunktionen für die Textformate von GNOME dconf/GSettings. Sie sind **noch nicht an die Oberfläche angebunden** (dconf-Bearbeitung gibt es in dieser Version nicht).
 
----
-
-## Installation
-
-Vorgefertigte Installationsdateien werden auf der [Releases](https://github.com/smyrna-pergamum/logbook-registry-editor/releases)-Seite veröffentlicht:
-
-- **Windows:** NSIS-`.exe`-Installer + `.msi`
-- **Linux:** `.deb`, `.rpm`, `.AppImage`
-- **macOS:** `.app` + `.dmg`
-
-Laden Sie die Datei für Ihre Plattform herunter, installieren Sie sie und starten Sie den Logbook Registry Editor. Jede Plattform wird über GitHub Actions auf sich selbst gebaut; ein `v*`-Tag erstellt einen Release-Entwurf, der veröffentlicht wird, sobald alle Plattformpakete hochgeladen sind.
-
----
-
-## Build
-
-Voraussetzungen: **Node.js 20+**, **Rust 1.88+** (stable) und die Systemabhängigkeiten von Tauri 2.
-
-| OS | Zusätzlich erforderlich |
-|---|---|
-| Windows 10/11 | Visual Studio Build Tools (MSVC + Windows SDK), WebView2 (unter Windows 11 vorinstalliert) |
-| Linux | `sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev build-essential pkg-config` (bzw. Entsprechungen für Fedora / Arch) |
-| macOS 11+ | Xcode Command Line Tools (`xcode-select --install`) |
-
-```bash
-npm install
-npm run tauri dev        # Entwicklung (Live-Reload)
-npm run tauri build      # Installationspaket
-```
-
-Die Ergebnisse liegen unter `src-tauri/target/release/bundle/`:
-
-- **Windows:** NSIS-`.exe`-Installer + `.msi`
-- **Linux:** `.deb`, `.rpm`, `.AppImage`
-- **macOS:** `.app` + `.dmg`
-
-Jede Plattform wird auf sich selbst gebaut. `.github/workflows/build.yml` führt auf allen drei Plattformen `cargo clippy -- -D warnings`, `cargo test --lib` und den Headless-Selbsttest aus und erzeugt danach mit tauri-action die Pakete (für macOS getrennt für Apple Silicon und Intel). Bei einem `v*`-Tag wird zuerst ein Release-Entwurf angelegt und erst veröffentlicht, wenn alle Plattformen hochgeladen sind.
-
-**Nur die Oberfläche:** `npm run dev` → `http://127.0.0.1:5173`, In-Memory-Simulation (es wird nichts gelesen oder geschrieben).
-
-**Headless-Test:**
-
-```bash
-logbook-registry-editor --self-test          # JSON-Bericht, Exit-Code 0 = erfolgreich
-cd src-tauri && cargo test --lib             # Codec, Validierung, Schutzregeln, Sicherungs-/Wiederherstellungsablauf
-```
-
-`cargo test` prüft den kompletten Ablauf Schreiben → Sichern → Wiederherstellen auf jedem Betriebssystem, mit einem In-Memory-Backend statt der echten Registry.
-
-Icons neu erzeugen: `npm run icons` (aus `src-tauri/icons/icon.png`).
-
----
-
 ## Sicherheitsmodell
 
 Jede Änderung wird in dieser Reihenfolge verarbeitet: **Validierung → Schutzregeln → Sicherung → Schreiben → Protokoll**. Schlägt ein Schritt fehl, wird die Registry nicht angefasst.
@@ -174,8 +113,6 @@ Jede Änderung wird in dieser Reihenfolge verarbeitet: **Validierung → Schutzr
 
 Datenordner: Windows `%APPDATA%\LogbookRegistryEditor`, macOS `~/Library/Application Support/LogbookRegistryEditor`, Linux `$XDG_DATA_HOME/LogbookRegistryEditor` (Standard `~/.local/share/...`).
 
----
-
 ## Projektstruktur
 
 ```
@@ -185,8 +122,7 @@ Datenordner: Windows `%APPDATA%\LogbookRegistryEditor`, macOS `~/Library/Applica
 │   ├── api.js                 Tauri-IPC-Brücke, ELEVATION_REQUIRED / CONFIRM_CRITICAL-Ablauf
 │   ├── demo.js                nur Browser-Vorschau: In-Memory-Simulation
 │   ├── ui.js                  Tabellen, Dialoge, Drawer, Toasts
-│   ├── pages/registry.js      Registry-, Backups- und Activity-Log-Ansicht
-│   └── styles.css
+│   └── pages/registry.js      Registry-, Backups- und Activity-Log-Ansicht
 └── src-tauri/
     ├── tauri.conf.json        Fenster, CSP, Paketziele (nsis/msi/deb/rpm/appimage/app/dmg)
     ├── capabilities/          nur core:default
@@ -206,8 +142,6 @@ Datenordner: Windows `%APPDATA%\LogbookRegistryEditor`, macOS `~/Library/Applica
 
 Für eine Portierung auf ein eigenes Windows-basiertes Betriebssystem (z. B. XP-AI OS) genügt eine neue Datei unter `platform/`, die den Trait `editor::Backend` implementiert (4 Funktionen: `read_key`, `get_value`, `set_value`, `delete_value`), ausgewählt per `cfg` in `platform/mod.rs`. Für alles Nicht-Unterstützte `Err("UNSUPPORTED: …")` zurückgeben; die Oberfläche zeigt dann N/A.
 
----
-
 ## Bekannte Einschränkungen
 
 Geplante Lösungen siehe [Roadmap](#roadmap).
@@ -217,25 +151,21 @@ Geplante Lösungen siehe [Roadmap](#roadmap).
 - WOW6432Node (32-Bit-Ansicht) wird nicht als eigene Ansicht angeboten; der Pfad `HKLM\SOFTWARE\WOW6432Node` ist direkt erreichbar.
 - Auf Nicht-Windows-Plattformen gibt es keine Bearbeitung (beabsichtigt).
 
----
-
 ## Roadmap
+
+Geplante Funktionen. Pläne können sich ändern; Ideen und Stimmen sind willkommen in [Issues](https://github.com/smyrna-pergamum/logbook-registry-editor/issues).
 
 | Status | Ziel |
 |---|---|
-| ✅ Erledigt | Echtes Lesen/Schreiben/Löschen in der Registry, `.reg`-Sicherung vor jeder Änderung, Wiederherstellung, Protokoll, Bestätigung für kritische Bereiche, UAC, ehrliches N/A + `.reg`-Betrachter unter Linux/macOS, CI auf 3 Plattformen |
-| 🔜 Als Nächstes | Schlüssel anlegen / umbenennen / löschen (mit Sicherung) |
-| 🔜 Als Nächstes | `.reg`-Import auf die Registry **anwenden**: Vorschau + Diff + automatische Sicherung + Bestätigung |
-| 🔜 Als Nächstes | Rekursiver `.reg`-Export inklusive Unterschlüsseln |
-| 🗓️ Geplant | Umschalter für WOW6432Node (32 Bit), Lesezeichen / Favoriten, Suche in der Registry |
-| 🗓️ Geplant | Änderungsverlauf als Zeitleiste (pro Schlüssel) und Vergleich zweier Sicherungen |
-| 🗓️ Geplant | dconf/GSettings-Bearbeitung unter Linux (`gvariant.rs`-Helfer vorhanden), `defaults` lesen unter macOS |
-| 🗓️ Geplant | `platform/`-Backend für das eigene Windows-basierte Betriebssystem (XP-AI OS) |
-| 💡 Idee | Signierte / gehashte Sicherungen, Export des Protokolls (JSON für SIEM), Oberflächensprachen TR/DE/EN |
-
-Vorschläge gerne als [Issue](https://github.com/smyrna-pergamum/logbook-registry-editor/issues).
-
----
+| [x] Erledigt | Echtes Lesen/Schreiben/Löschen in der Registry, `.reg`-Sicherung vor jeder Änderung, Wiederherstellung, Protokoll, Bestätigung für kritische Bereiche, UAC, ehrliches N/A + `.reg`-Betrachter unter Linux/macOS, CI auf 3 Plattformen |
+| [ ] Als Nächstes | Schlüssel anlegen / umbenennen / löschen (mit Sicherung) |
+| [ ] Als Nächstes | `.reg`-Import auf die Registry **anwenden**: Vorschau + Diff + automatische Sicherung + Bestätigung |
+| [ ] Als Nächstes | Rekursiver `.reg`-Export inklusive Unterschlüsseln |
+| [ ] Geplant | Umschalter für WOW6432Node (32 Bit), Lesezeichen / Favoriten, Suche in der Registry |
+| [ ] Geplant | Änderungsverlauf als Zeitleiste (pro Schlüssel) und Vergleich zweier Sicherungen |
+| [ ] Geplant | dconf/GSettings-Bearbeitung unter Linux (`gvariant.rs`-Helfer vorhanden), `defaults` lesen unter macOS |
+| [ ] Geplant | `platform/`-Backend für das eigene Windows-basierte Betriebssystem (XP-AI OS) |
+| [ ] Idee | Signierte / gehashte Sicherungen, Export des Protokolls (JSON für SIEM), Oberflächensprachen TR/DE/EN |
 
 ## Mitwirken
 
@@ -255,8 +185,6 @@ Beiträge sind willkommen. Details: [CONTRIBUTING.md](CONTRIBUTING.md).
 5. Pull Request öffnen: was geändert wurde, warum, und wie es getestet wurde. Bei Oberflächenänderungen bitte Screenshots anhängen.
 
 Sicherheitslücken bitte nicht als öffentliches Issue melden, sondern über GitHubs **Security → Report a vulnerability**.
-
----
 
 ## Änderungsprotokoll
 
