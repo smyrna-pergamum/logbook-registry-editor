@@ -1,11 +1,25 @@
 # Logbook Registry Editor
 
+**🇹🇷 Türkçe** · [🇩🇪 Deutsch](README.de.md)
+
 **Güvenli Windows Kayıt Defteri (Registry) düzenleyicisi** — Tauri 2 + Rust + vanilla JS.
 
 > Gemilerde *logbook* (seyir defteri), gemide olan her şeyin zaman damgasıyla kaydedildiği defterdir.
 > Logbook Registry Editor da registry'de yapılan her değişikliği önce yedekler, sonra uygular ve kayda geçirir.
 
 **İlke:** Logbook işletim sisteminin vermediği hiçbir veriyi uydurmaz. Windows Registry yalnızca Windows'ta vardır; Linux ve macOS'ta registry **N/A** olarak gösterilir ve uygulama yalnızca çevrimdışı `.reg` görüntüleyici olarak çalışır. Tarayıcı önizleme modunda (`npm run dev`) tüm veriler simülasyondur ve bu, ekranın üst kısmında sürekli bir bantla belirtilir.
+
+---
+
+## Ekran görüntüleri
+
+| Registry gezgini | Değer düzenleme (otomatik yedek uyarısı) |
+|---|---|
+| ![Registry](docs/screenshots/registry.png) | ![Değer düzenleme](docs/screenshots/edit-value.png) |
+| **Yedekler** | **Etkinlik kaydı** |
+| ![Yedekler](docs/screenshots/backups.png) | ![Etkinlik kaydı](docs/screenshots/activity-log.png) |
+
+*Görüntüler tarayıcı önizleme modundan alınmıştır (`npm run dev`); veriler simülasyondur ve üst bantta "SIMULATED DATA" yazar. Masaüstü uygulamasında Windows'ta gerçek registry, Linux/macOS'ta çevrimdışı `.reg` görüntüleyici gösterilir.*
 
 ---
 
@@ -142,6 +156,8 @@ Kendi Windows tabanlı işletim sisteminize (ör. XP-AI OS) taşımak için `pla
 
 ## Bilinen sınırlamalar
 
+Planlanan çözümler için bkz. [Yol haritası](#yol-haritası).
+
 - Anahtar oluşturma, yeniden adlandırma ve silme henüz yok (yalnızca değer işlemleri).
 - `.reg` dışa aktarma tek anahtarı kapsar, alt anahtarları kapsamaz. `.reg` içe aktarma yalnızca görüntülemedir; registry'ye uygulanmaz.
 - WOW6432Node (32-bit görünüm) ayrı bir görünüm olarak sunulmaz; doğrudan `HKLM\SOFTWARE\WOW6432Node` yolu ile gezilebilir.
@@ -149,9 +165,48 @@ Kendi Windows tabanlı işletim sisteminize (ör. XP-AI OS) taşımak için `pla
 
 ---
 
+## Yol haritası
+
+| Durum | Hedef |
+|---|---|
+| ✅ Tamamlandı | Gerçek registry okuma/yazma/silme, değişiklik öncesi `.reg` yedeği, geri yükleme, denetim kaydı, kritik alan onayı, UAC, Linux/macOS'ta dürüst N/A + `.reg` görüntüleyici, 3 platformda CI |
+| 🔜 Sıradaki | Anahtar oluşturma / yeniden adlandırma / silme (yedekli) |
+| 🔜 Sıradaki | `.reg` içe aktarmayı registry'ye **uygulama** — önizleme + fark (diff) + otomatik yedek + onay |
+| 🔜 Sıradaki | Alt anahtarları kapsayan özyinelemeli `.reg` dışa aktarma |
+| 🗓️ Planlı | WOW6432Node (32-bit) görünüm anahtarı, yer imleri / sık kullanılanlar, registry içinde arama |
+| 🗓️ Planlı | Değişiklik geçmişi zaman çizelgesi (anahtar başına) ve iki yedek arasında karşılaştırma |
+| 🗓️ Planlı | Linux'ta dconf/GSettings düzenleme (`gvariant.rs` yardımcıları hazır), macOS `defaults` okuma |
+| 🗓️ Planlı | Kendi Windows tabanlı işletim sistemi (XP-AI OS) için `platform/` backend'i |
+| 💡 Fikir | İmzalı / hash'li yedekler, denetim kaydının dışa aktarılması (SIEM için JSON), arayüz dilleri TR/DE/EN |
+
+Öneriler için bir [issue](https://github.com/smyrna-pergamum/logbook-registry-editor/issues) açabilirsiniz.
+
+---
+
+## Katkı
+
+Katkılar memnuniyetle karşılanır. Ayrıntılar: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+1. Repo'yu fork'layın, `main`'den bir dal açın (`feat/...`, `fix/...`, `docs/...`).
+2. Değişikliklerinizi yapın ve yerelde kontrol edin:
+   ```bash
+   npm ci && npm run build
+   cd src-tauri
+   cargo fmt
+   cargo clippy --all-targets -- -D warnings
+   cargo test --lib
+   ```
+3. Registry'ye dokunan her yeni işlem **doğrulama → koruma → yedek → yazma → denetim kaydı** sırasını izlemeli ve `editor.rs` içindeki bellek içi backend ile test edilmelidir.
+4. Windows dışı platformlarda desteklenmeyen her şey için `Err("UNSUPPORTED: …")` döndürün; sahte veri üretmeyin.
+5. Pull request açın: ne değiştiğini, neden değiştiğini ve nasıl test ettiğinizi yazın. Arayüz değişikliklerine ekran görüntüsü ekleyin.
+
+Güvenlik açığı bulduysanız lütfen herkese açık issue yerine GitHub'ın **Security → Report a vulnerability** özelliğini kullanın.
+
+---
+
 ## Değişiklik günlüğü
 
-### Yayınlanmamış — denetim düzeltmeleri (`fix/audit-binnacle-parity`)
+### Yayınlanmamış — denetim düzeltmeleri ([PR #1](https://github.com/smyrna-pergamum/logbook-registry-editor/pull/1), `main`'e birleştirildi)
 
 **Kritik**
 - Yazma, silme ve geri yükleme komutları registry'ye **hiçbir şey yazmıyordu**, ancak "Value saved / deleted / restored" mesajı döndürüyor ve denetim kaydına başarılı olarak geçiyordu. Yedek dosyası da hiç oluşturulmuyordu (yalnızca dosya adı üretiliyordu). Artık `editor.rs` + `platform/windows.rs` ile gerçek winreg işlemleri yapılıyor; yedek yazılamazsa değişiklik iptal ediliyor; başarısız denemeler `ok: false` olarak kaydediliyor.
