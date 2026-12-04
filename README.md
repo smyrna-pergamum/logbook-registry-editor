@@ -18,6 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/smyrna-pergamum/logbook-registry-editor/releases/latest"><b>⬇ Download for Windows</b></a>
+  &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a>
   &nbsp;·&nbsp; <a href="#features">Features</a>
   &nbsp;·&nbsp; <a href="#quick-start">Quick start</a>
   &nbsp;·&nbsp; <a href="#platform-support">Platform support</a>
@@ -25,14 +26,26 @@
   &nbsp;·&nbsp; <a href="#roadmap">Roadmap</a>
 </p>
 
-![Logbook Registry Editor: registry browser, value editing with automatic backup, backups and activity log](docs/screenshots/registry.png)
+<p align="center">
+  <b>English</b> &nbsp;·&nbsp; <a href="README.tr.md">Türkçe</a> &nbsp;·&nbsp; <a href="README.de.md">Deutsch</a>
+</p>
 
-Logbook Registry Editor is a safe Windows Registry editor built with Tauri 2, Rust and vanilla JavaScript.
+![Logbook Registry Editor: registry browser with hive buttons, subkey list and typed value table](docs/screenshots/registry.png)
 
 > On a ship, the *logbook* records everything that happens on board, with a timestamp.
 > Logbook Registry Editor works the same way: every registry change is backed up first, then applied, then logged.
 
 **Principle:** Logbook never makes up data the operating system does not provide. The Windows Registry only exists on Windows. On Linux and macOS the registry is shown as **N/A**, and the app works only as an offline `.reg` file viewer. In browser preview mode (`npm run dev`) all data is simulated, and a permanent banner at the top of the window says so.
+
+## Screenshots
+
+| Registry browser | Editing a value (automatic backup notice) |
+|---|---|
+| ![Registry browser](docs/screenshots/registry.png) | ![Editing a value](docs/screenshots/edit-value.png) |
+| **Backups** | **Activity log** |
+| ![Backups](docs/screenshots/backups.png) | ![Activity log](docs/screenshots/activity-log.png) |
+
+*Screenshots are taken in browser preview mode (`npm run dev`): the data is simulated and the top banner says "SIMULATED DATA". The desktop app shows the real registry on Windows and the offline `.reg` viewer on Linux/macOS.*
 
 ## Features
 
@@ -65,10 +78,11 @@ Or run from source:
 
 ```bash
 npm install
-npm run tauri dev
+npm run tauri dev        # desktop app with live reload
+npm run dev              # UI only, in the browser at http://127.0.0.1:5173 (simulated data)
 ```
 
-The UI runs at `http://127.0.0.1:5173` in browser preview mode (simulated data).
+See [Building from source](#building-from-source) for prerequisites.
 
 ## Installation
 
@@ -79,6 +93,30 @@ Pre-built installers are published on the [Releases](https://github.com/smyrna-p
 - **macOS:** `.app` + `.dmg`
 
 Download the file for your platform, install it, and launch Logbook Registry Editor. Each platform is built on itself via GitHub Actions; pushing a `v*` tag creates a draft release that is published once every platform package has uploaded.
+
+## Building from source
+
+Prerequisites: **Node.js 20+**, **Rust 1.88+** (stable) and the Tauri 2 system dependencies.
+
+| OS | Additional requirements |
+|---|---|
+| Windows 10/11 | Visual Studio Build Tools (MSVC + Windows SDK), WebView2 (preinstalled on Windows 11) |
+| Linux | `sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev build-essential pkg-config` (or the Fedora / Arch equivalents) |
+| macOS 11+ | Xcode Command Line Tools (`xcode-select --install`) |
+
+```bash
+npm install
+npm run tauri build      # installers in src-tauri/target/release/bundle/
+```
+
+Tests and the headless self-test:
+
+```bash
+cd src-tauri && cargo test --lib              # codec, validation, protection rules, backup/restore flow
+logbook-registry-editor --self-test           # JSON report, exit code 0 = success
+```
+
+`cargo test` exercises the full write → backup → restore flow on every OS, using an in-memory backend instead of the real registry. CI (`.github/workflows/build.yml`) runs `cargo clippy -- -D warnings`, the tests and the self-test on Windows, Linux and macOS before building the packages.
 
 ## Platform support
 
@@ -155,17 +193,23 @@ See the [Roadmap](#roadmap) for planned fixes.
 
 Planned features. Plans can change; ideas and votes are welcome in [Issues](https://github.com/smyrna-pergamum/logbook-registry-editor/issues).
 
-| Status | Goal |
-|---|---|
-| [x] Done | Real registry read/write/delete, `.reg` backup before every change, restore, audit log, critical-area confirmation, UAC, honest N/A + `.reg` viewer on Linux/macOS, CI on 3 platforms |
-| [ ] Next | Create / rename / delete keys (with backup) |
-| [ ] Next | **Apply** `.reg` imports to the registry: preview + diff + automatic backup + confirmation |
-| [ ] Next | Recursive `.reg` export including subkeys |
-| [ ] Planned | WOW6432Node (32-bit) view toggle, bookmarks / favourites, search inside the registry |
-| [ ] Planned | Per-key change history timeline and comparing two backups |
-| [ ] Planned | dconf/GSettings editing on Linux (`gvariant.rs` helpers ready), reading macOS `defaults` |
-| [ ] Planned | `platform/` backend for the author's own Windows-based operating system (XP-AI OS) |
-| [ ] Idea | Signed / hashed backups, audit log export (JSON for SIEM), UI languages EN/TR/DE |
+**Done**
+- [x] Real registry read / write / delete, `.reg` backup before every change, restore, audit log
+- [x] Critical-area confirmation, UAC elevation, honest N/A + `.reg` viewer on Linux/macOS, CI on 3 platforms
+
+**Next**
+- [ ] Create / rename / delete keys (with backup)
+- [ ] **Apply** `.reg` imports to the registry: preview + diff + automatic backup + confirmation
+- [ ] Recursive `.reg` export including subkeys
+
+**Planned**
+- [ ] WOW6432Node (32-bit) view toggle, bookmarks / favourites, search inside the registry
+- [ ] Per-key change history timeline and comparing two backups
+- [ ] dconf/GSettings editing on Linux (`gvariant.rs` helpers ready), reading macOS `defaults`
+- [ ] `platform/` backend for the author's own Windows-based operating system (XP-AI OS)
+
+**Ideas**
+- [ ] Signed / hashed backups, audit log export (JSON for SIEM), UI languages EN/TR/DE
 
 ## Contributing
 
@@ -188,7 +232,7 @@ If you find a security vulnerability, please use GitHub's **Security → Report 
 
 ## Changelog
 
-### Unreleased: audit fixes ([PR #1](https://github.com/smyrna-pergamum/logbook-registry-editor/pull/1), merged into `main`)
+### v0.1.1: audit fixes ([PR #1](https://github.com/smyrna-pergamum/logbook-registry-editor/pull/1))
 
 **Critical**
 - The write, delete and restore commands **wrote nothing to the registry**, but returned "Value saved / deleted / restored" and logged a success in the audit log. The backup file was never created either (only a file name was generated). Real winreg operations now run through `editor.rs` + `platform/windows.rs`; if the backup cannot be written the change is cancelled; failed attempts are logged as `ok: false`.
